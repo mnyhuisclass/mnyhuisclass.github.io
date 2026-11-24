@@ -279,7 +279,7 @@ const ICONS = {
   rocket: pixelIcon(['.....WW.....', '....WWWW....', '....WWWW....', '...WWBBWW...', '...WWBBWW...', '...WWWWWW...', '...WWWWWW...', '..RWWWWWWR..', '.RRWWWWWWRR.', '.RR.OOOO.RR.', '.....OO.....', '.....YY.....'], { W: '#fcfcfc', B: '#3cbcfc', R: '#f83800', O: '#fca044', Y: '#f8b800' })
 };
 const CAR_COLORS = ['#f8b800', '#f83800', '#3cbcfc', '#9878f8'];
-const CAR_NAMES = ['You', 'Red Rocket', 'Blue Bolt', 'Purple Comet'];
+const CAR_NAMES = ['You', 'Ruby Racer', 'Blue Bolt', 'Purple Comet'];
 
 /* ============================== track build ============================== */
 function catmull(p0, p1, p2, p3, t) {
@@ -1250,7 +1250,7 @@ const GEN = {
     return { prompt: `How many factors does <b>${N}</b> have? (Count 1 and ${N} too.)`, type: 'num', ans: fs.length, hint: 'List factor pairs: 1 × ' + N + ', then try 2, 3, 4, and so on.', explain: `Factor pairs: ${pairs.join(', ')}. The factors are ${fs.join(', ')}: that is ${fs.length} factors.` };
   },
   '4.CA.5': d => {
-    const [A, B] = shuf(['Red Rocket', 'Blue Bolt', 'Purple Comet']), thing = pick(['coins', 'laps', 'rockets']), s = ri(3, d === 1 ? 9 : 15), k = ri(2, d === 1 ? 5 : 9), v = ri(0, 2);
+    const [A, B] = shuf(['Ruby Racer', 'Blue Bolt', 'Purple Comet']), thing = pick(['coins', 'laps', 'rockets']), s = ri(3, d === 1 ? 9 : 15), k = ri(2, d === 1 ? 5 : 9), v = ri(0, 2);
     if (v === 0) return { prompt: `${A} collected <b>${s} ${thing}</b>. ${B} collected <b>${k} times as many</b>. How many ${thing} did ${B} collect?`, type: 'num', ans: s * k,
       check: x => x === s + k ? '"Times as many" means multiply, not add.' : null, hint: '"Times as many" means multiply.', explain: `${k} times as many as ${s} is ${s} × ${k} = ${s * k}.` };
     if (v === 1) return { prompt: `${A} has <b>${s * k} ${thing}</b>. That is <b>${k} times as many</b> as ${B}. How many ${thing} does ${B} have?`, type: 'num', ans: s,
@@ -1283,7 +1283,7 @@ const GEN = {
   '4.CA.8': d => {
     const den = pick([3, 4, 5, 6, 8, 10]);
     if (d === 3) { const w1 = ri(2, 4), w2 = ri(1, w1 - 1), n1 = ri(0, den - 1), n2 = ri(1, den - 1), A = w1 * den + n1, B = w2 * den + n2;
-      return { prompt: `Red Rocket drove <b>${mixedHTML(A, den)} miles</b>. Blue Bolt drove <b>${mixedHTML(B, den)} miles</b>. How much farther did Red Rocket drive?`, type: 'frac', unit: 'miles', ans: { n: A - B, d: den },
+      return { prompt: `Ruby Racer drove <b>${mixedHTML(A, den)} miles</b>. Blue Bolt drove <b>${mixedHTML(B, den)} miles</b>. How much farther did Ruby Racer drive?`, type: 'frac', unit: 'miles', ans: { n: A - B, d: den },
         hint: '"How much farther" means subtract. Regroup a whole if you need to.', explain: `${mixedHTML(A, den)} − ${mixedHTML(B, den)} = ${mixedHTML(A - B, den)} miles.` }; }
     if (Math.random() < 0.5) { const a = ri(1, den - 2), b = ri(1, den - 1 - a);
       return { prompt: `You drove ${F(a, den)} of the track, then ${F(b, den)} more. How much of the track have you driven?`, vis: d === 1 ? fracBars([{ n: a, d: den }, { n: b, d: den, c: '#58d854' }]) : null, type: 'frac', ans: { n: a + b, d: den },
@@ -1372,7 +1372,7 @@ const GEN = {
       if (d === 3) { const bill = 2000, tot = a + b; return { prompt: `You buy tires for <b>${fmt(a)}</b> and a rocket pack for <b>${fmt(b)}</b>. You pay with a <b>$20 bill</b>. How much change do you get?`, type: 'money', ans: bill - tot, hint: 'Add the prices first. Then subtract the total from $20.00.', explain: `${fmt(a)} + ${fmt(b)} = ${fmt(tot)}, and $20.00 − ${fmt(tot)} = ${fmt(bill - tot)}.` }; }
       return { prompt: `A new spoiler costs <b>${fmt(a)}</b> and a paint job costs <b>${fmt(b)}</b>. How much do they cost together?`, type: 'money', ans: a + b, hint: 'Line up the decimal points and add.', explain: `${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.` }; }
     const den = pick([4, 8, 10]), a = ri(2, den - 1), b = ri(1, a - 1);
-    return { prompt: `Red Rocket drove ${F(a, den)} mile. Blue Bolt drove ${F(b, den)} mile. How much farther did Red Rocket drive?`, type: 'frac', unit: 'mile', ans: { n: a - b, d: den }, hint: '"How much farther" means subtract.', explain: `${F(a, den)} − ${F(b, den)} = ${F(a - b, den)} mile.` };
+    return { prompt: `Ruby Racer drove ${F(a, den)} mile. Blue Bolt drove ${F(b, den)} mile. How much farther did Ruby Racer drive?`, type: 'frac', unit: 'mile', ans: { n: a - b, d: den }, hint: '"How much farther" means subtract.', explain: `${F(a, den)} − ${F(b, den)} = ${F(a - b, den)} mile.` };
   },
   '4.M.4': d => {
     const v = d === 3 ? ri(0, 3) : d === 2 ? ri(0, 2) : ri(0, 1), unit = pick(['ft', 'm']), L = ri(4, d === 1 ? 9 : 15), Wd = ri(2, L - 1);
