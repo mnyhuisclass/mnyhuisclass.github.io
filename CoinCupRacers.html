@@ -1,0 +1,1971 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Coin Cup Racers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+<style>
+/* Layout: low-res pixel race view upscaled full screen; NES-style dialog boxes pop over it between races. Single 8-bit look. */
+:root{
+  --bg:#000000;        /* CRT black */
+  --panel:#000000;     /* dialog box */
+  --panel2:#24188c;    /* NES deep blue */
+  --line:#fcfcfc;      /* dialog border */
+  --fg:#fcfcfc;
+  --muted:#bcbcbc;
+  --yellow:#f8b800;
+  --green:#58d854;
+  --red:#f83800;
+  --cyan:#3cbcfc;
+  --dimes:#3cbcfc;     /* tenths column */
+  --pennies:#fca044;   /* hundredths column */
+  --display:'Press Start 2P','Courier New',monospace;
+  --body:'VT323','Courier New',monospace;
+  --mono:'Press Start 2P','Courier New',monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:23px;overflow:hidden}
+#game,#hud{position:fixed;inset:0;width:100%;height:100%;display:block}
+#game{background:var(--bg);image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#hud{pointer-events:none}
+#ui{position:fixed;inset:0;overflow:auto;display:flex;align-items:flex-start;justify-content:center;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(env(safe-area-inset-top,0px) + 20px) calc(env(safe-area-inset-bottom,0px) + 20px);
+  background:rgba(0,0,0,.55);box-sizing:border-box}
+.panel{width:100%;max-width:840px;margin:auto 0;background:var(--panel);border:4px solid var(--line);outline:4px solid var(--panel);
+  box-shadow:0 0 0 8px var(--line),12px 12px 0 8px rgba(0,0,0,.6);padding:22px clamp(14px,3vw,30px);box-sizing:border-box;display:flex;flex-direction:column;gap:18px;margin-block:12px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.35;text-wrap:balance}
+h1{font-size:clamp(24px,5.2vw,44px);color:var(--yellow);text-shadow:4px 4px 0 var(--red)}
+h2{font-size:clamp(16px,3vw,24px);color:var(--yellow)}
+h3{font-size:12px;color:var(--cyan)}
+p{margin:0;line-height:1.45;max-width:65ch}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--display);font-size:10px;line-height:1.6;color:var(--cyan);text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.btn{font-family:var(--display);font-size:13px;line-height:1.4;border:4px solid #000;border-radius:0;padding:12px 16px;cursor:pointer;color:#000;background:var(--yellow);
+  box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.35),0 0 0 4px var(--line)}
+.btn:active{transform:translate(2px,2px)}
+.btn:focus-visible,.key:focus-visible,.lvl:focus-visible,input:focus-visible{outline:4px dashed var(--cyan);outline-offset:6px}
+.btn.alt{background:var(--panel2);color:var(--fg)}
+.btn.green{background:var(--green)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.grid{display:grid;gap:14px}
+.levels{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.lvl{background:var(--panel2);border:4px solid var(--line);border-radius:0;color:var(--fg);padding:10px;text-align:left;cursor:pointer;font-family:var(--body);display:flex;flex-direction:column;gap:4px}
+.lvl:hover:not(:disabled){background:#0000bc}
+.lvl b{font-family:var(--display);font-weight:400;color:var(--yellow);font-size:10px}
+.lvl span{font-size:21px}
+.lvl small{font-size:18px}
+.lvl:disabled{opacity:.4;cursor:not-allowed;border-style:dashed}
+.card{background:var(--panel2);border:4px solid var(--line);border-radius:0;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.items{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.item svg{width:48px;height:48px;image-rendering:pixelated}
+.item .price{font-family:var(--mono);font-size:16px;color:var(--green)}
+.pips{display:flex;gap:4px}.pip{width:16px;height:8px;background:#000;border:2px solid var(--line)}.pip.on{background:var(--yellow)}
+.budget{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:var(--panel2);border:4px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.stat small{font-family:var(--display);font-size:8px;line-height:1.6;text-transform:uppercase;color:var(--muted)}
+.stat b{font-family:var(--mono);font-weight:400;font-size:16px;font-variant-numeric:tabular-nums}
+.money{color:var(--green)}
+.q{background:#000;border:4px dashed var(--yellow);padding:14px;display:flex;flex-direction:column;gap:14px}
+.q-prompt{font-size:26px;line-height:1.3}
+.q-work{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.col{font-family:var(--mono);font-size:clamp(16px,4vw,24px);line-height:1.6;background:var(--panel2);border:4px solid var(--line);padding:12px 16px;overflow-x:auto;max-width:100%;box-sizing:border-box}
+.col .r{display:flex;align-items:baseline;gap:0;white-space:pre}
+.col .lbl{font-family:var(--body);font-size:20px;color:var(--muted);margin-left:14px;font-weight:600}
+.col .rule{border-top:4px solid var(--fg);margin:4px 0}
+.cD{color:var(--fg)}.cT{color:var(--dimes)}.cH{color:var(--pennies)}.cDot{color:var(--yellow)}.op{color:var(--yellow);width:1ch;display:inline-block}
+.qm{color:var(--yellow)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:19px}
+.legend span{padding:2px 8px;background:var(--panel2);border:2px solid currentColor}
+.answer{display:flex;flex-direction:column;gap:12px;min-width:0}
+.answer .in{display:flex;align-items:center;gap:8px}
+.answer .in b{font-family:var(--mono);font-weight:400;font-size:20px;color:var(--green)}
+.answer input{font-family:var(--mono);font-size:20px;width:7ch;padding:8px 10px;border-radius:0;border:4px solid var(--line);background:#000;color:var(--fg)}
+.keypad{display:grid;grid-template-columns:repeat(4,48px);gap:6px}
+.key{font-family:var(--mono);font-size:14px;height:44px;border-radius:0;border:3px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}
+.key:active{background:#0000bc}
+.key.ok{grid-column:span 2;background:var(--green);color:#000;border-color:var(--line);font-family:var(--display);font-size:11px}
+.fb{font-size:24px;line-height:1.3;min-height:1.4em}
+.fb.good{color:var(--green)}.fb.bad{color:var(--red)}.fb.tip{color:var(--yellow)}
+table.coins{border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.coins td{padding:4px 14px 4px 0;font-size:22px}
+table.coins td.m{font-family:var(--mono);font-size:12px;color:var(--green)}
+.place{font-family:var(--display);font-size:clamp(28px,7vw,56px);line-height:1.2;text-shadow:4px 4px 0 #000,6px 6px 0 var(--panel2)}
+details{background:var(--panel2);border:4px solid var(--line);padding:10px 14px}
+summary{cursor:pointer;font-family:var(--display);font-size:11px;line-height:1.8}
+details ul{margin:8px 0 0;padding-left:20px;line-height:1.45}
+.kbd{font-family:var(--mono);font-size:11px;background:#000;border:2px solid var(--line);padding:2px 6px}
+.receipt{font-family:var(--mono);font-size:10px;line-height:1.8;color:var(--muted);display:flex;flex-direction:column;gap:2px;white-space:pre}
+button,.key,.box{touch-action:manipulation}
+#touch,#game,#hud,#topbtns{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chip{font-family:var(--display);font-size:8px;line-height:1.7;padding:4px 8px;border:2px solid var(--cyan);color:var(--cyan)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.35;font-size:13px;margin:0 4px;font-family:var(--mono)}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.blank{display:inline-block;border:3px solid var(--yellow);min-width:1.3em;padding:0 4px;text-align:center;color:var(--yellow);font-weight:700}
+.box{font-family:var(--mono);font-size:18px;width:4.5ch;padding:8px;border:4px solid var(--line);background:#000;color:var(--fg);border-radius:0;text-align:center}
+.box.wide{width:9ch}.box.sm{width:3.6ch}.box.act{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow)}
+.in{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.fin{display:flex;align-items:center;gap:12px}.fstack{display:flex;flex-direction:column;align-items:center;gap:6px}.fbar{display:block;width:100%;height:4px;background:var(--fg)}
+.unit{font-size:23px}
+.choices{display:flex;flex-wrap:wrap;gap:16px}.ch{font-size:13px;min-width:72px;min-height:52px}.ch.right{background:var(--green);color:#000}.ch.wrong{background:var(--red);color:#000}
+.ch .fr{font-size:12px}
+.visw{overflow-x:auto;max-width:100%}
+.vis{display:block;max-width:100%;height:auto;background:#000;border:4px solid var(--line)}
+.vis text{fill:#fcfcfc;font:11px 'Press Start 2P','Courier New',monospace}
+.tbl{border-collapse:collapse;font-family:var(--mono);font-size:12px}.tbl td,.tbl th{border:3px solid var(--line);padding:8px 12px;text-align:center}.tbl th{color:var(--cyan);font-family:var(--body);font-size:20px}
+.stdtbl td,.stdtbl th{padding:6px 10px}
+.hint{color:var(--yellow)}
+.rules td{font-family:var(--body);font-size:20px;text-align:left}.rules tr.me td{background:#24188c;color:var(--yellow)}
+fieldset{border:3px solid var(--line);padding:10px 12px;margin:0}legend{font-family:var(--display);font-size:9px;color:var(--cyan);padding:0 6px}
+.cklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px 14px}.cklist label{display:flex;gap:8px;align-items:center;font-size:20px}
+select{font-family:var(--body);font-size:20px;background:#000;color:var(--fg);border:3px solid var(--line);padding:4px 8px;border-radius:0}
+.skills{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.skill{border:4px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;min-width:0}
+.skill.on{border-color:var(--yellow);box-shadow:0 0 0 4px var(--yellow);background:#0000bc}
+.spick{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:48px 1fr;gap:6px 12px;padding:14px;color:var(--fg);flex:1}
+.spick:focus-visible{outline:4px dashed var(--cyan);outline-offset:-8px}
+.spick svg{width:48px;height:48px;grid-row:span 2}
+.sname{font-family:var(--display);font-size:11px;line-height:1.5;color:var(--yellow);align-self:center}
+.scheck{display:inline-block;font-family:var(--display);font-size:8px;color:#000;background:var(--yellow);padding:3px 5px;margin-left:6px;vertical-align:middle}
+.scan{font-size:21px;line-height:1.2}
+.sex{grid-column:1 / -1;font-size:20px;color:var(--cyan);background:#000;padding:6px 10px;border:2px dashed var(--cyan)}
+.sfoot{justify-content:space-between;padding:0 14px 14px;gap:10px}
+.scodes{font-family:var(--display);font-size:7px;line-height:1.7;color:var(--muted)}
+.try{font-size:10px;padding:8px 10px}
+.pickbar{position:sticky;bottom:-20px;background:var(--panel);border-top:4px solid var(--line);padding:12px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;z-index:2}
+@media (pointer:coarse){.keypad{grid-template-columns:repeat(4,58px)}.key{height:54px;font-size:16px}}
+#touch{position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;
+  padding:0 max(12px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 12px) max(12px,env(safe-area-inset-left,0px))}
+#touch .tg{display:flex;gap:10px;pointer-events:auto}
+#steer{width:230px;height:96px;display:flex;border:4px solid rgba(252,252,252,.6);background:rgba(0,0,0,.45);touch-action:none;pointer-events:auto}
+#steer span{flex:1;display:grid;place-items:center;font-size:30px;color:#fcfcfc}#steer span.on{background:rgba(248,184,0,.6)}
+@media (max-width:600px){#steer{width:170px;height:80px}#touch button{width:64px!important;height:64px!important}}
+#touch button{width:84px;height:84px;border-radius:0;border:4px solid rgba(252,252,252,.6);background:rgba(0,0,0,.45);color:#fcfcfc;font-family:var(--display);font-size:9px;touch-action:none;user-select:none;-webkit-user-select:none}
+#touch button.on{background:rgba(248,184,0,.6)}
+#topbtns{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;gap:8px;z-index:3}
+#topbtns button{font-family:var(--display);font-size:9px;background:#000;color:var(--fg);border:3px solid var(--line);border-radius:0;padding:8px 10px;cursor:pointer}
+body.touchmode #topbtns{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 140px)}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+
+<canvas id="game" aria-label="Race track"></canvas>
+<canvas id="hud" aria-hidden="true"></canvas>
+<div id="ui"></div>
+<div id="touch" hidden>
+  <div id="steer" class="tg" role="slider" aria-label="Steering pad: touch and slide left or right"><span class="sL">◀</span><span class="sR">▶</span></div>
+  <div class="tg"><button id="tF" aria-label="Fire rocket">ROCKET</button><button id="tB" aria-label="Brake">BRAKE</button><button id="tG" aria-label="Gas">GAS</button></div>
+</div>
+<div id="topbtns" hidden><button id="bPause">Pause</button><button id="bMute">Sound: on</button><button id="bGas" hidden>Auto-gas: on</button></div>
+
+<script>
+'use strict';
+/* ============================== helpers ============================== */
+const $ = s => document.querySelector(s);
+const cv = $('#game'), ctx = cv.getContext('2d', { willReadFrequently: true });
+const hud = $('#hud'), hctx = hud.getContext('2d');
+let PX = 3, HDPR = 1, labels = [];
+/* NES-style palette: every frame of the race view is snapped to these colors with ordered dithering */
+const NES = ['#000000','#fcfcfc','#bcbcbc','#7c7c7c','#a4e4fc','#3cbcfc','#0078f8','#0000fc','#b8b8f8','#6888fc','#0058f8','#0000bc','#d8b8f8','#9878f8','#6844fc','#4428bc','#f8b8f8','#f878f8','#d800cc','#940084','#f8a4c0','#f85898','#e40058','#a80020','#f0d0b0','#f87858','#f83800','#a81000','#fce0a8','#fca044','#e45c10','#881400','#f8d878','#f8b800','#ac7c00','#503000','#d8f878','#b8f818','#00b800','#007800','#b8f8b8','#58d854','#00a800','#006800','#b8f8d8','#58f898','#00a844','#005800','#00fcfc','#00e8d8','#008888','#004058','#24188c','#787878'];
+const PAL = new Uint8Array(NES.length * 3);
+NES.forEach((h, i) => { PAL[i * 3] = parseInt(h.slice(1, 3), 16); PAL[i * 3 + 1] = parseInt(h.slice(3, 5), 16); PAL[i * 3 + 2] = parseInt(h.slice(5, 7), 16); });
+const LUT = new Uint8Array(32768);
+for (let r = 0; r < 32; r++) for (let g = 0; g < 32; g++) for (let b = 0; b < 32; b++) {
+  const R = r * 8 + 4, G = g * 8 + 4, B = b * 8 + 4; let bi = 0, bd = 1e12;
+  for (let i = 0; i < NES.length; i++) { const d = 2 * (PAL[i * 3] - R) ** 2 + 4 * (PAL[i * 3 + 1] - G) ** 2 + 3 * (PAL[i * 3 + 2] - B) ** 2; if (d < bd) { bd = d; bi = i; } }
+  LUT[r << 10 | g << 5 | b] = bi;
+}
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v / 16 - 0.47) * 22);
+function retro() {
+  const w = cv.width, h = cv.height, img = ctx.getImageData(0, 0, w, h), d = img.data;
+  for (let y = 0; y < h; y++) {
+    const row = (y & 3) * 4;
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4, t = BAYER[row + (x & 3)];
+      let r = d[i] + t, g = d[i + 1] + t, b = d[i + 2] + t;
+      r = r < 0 ? 0 : r > 255 ? 255 : r; g = g < 0 ? 0 : g > 255 ? 255 : g; b = b < 0 ? 0 : b > 255 ? 255 : b;
+      const k = LUT[(r >> 3) << 10 | (g >> 3) << 5 | (b >> 3)] * 3;
+      d[i] = PAL[k]; d[i + 1] = PAL[k + 1]; d[i + 2] = PAL[k + 2]; d[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+const PF = 'px "Press Start 2P", "Courier New", monospace';
+const ui = $('#ui');
+let W = 0, H = 0, DPR = 1, K = 1;
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const wrapA = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
+const fmt = c => (c < 0 ? '−' : '') + '$' + (Math.abs(c) / 100).toFixed(2);
+const ORD = ['1st', '2nd', '3rd', '4th'];
+function parseMoney(s) {
+  s = String(s).replace(/[\s$,]/g, '');
+  if (s === '' || s === '.' || !/^\d*\.?\d{0,2}$/.test(s)) return null;
+  return Math.round(parseFloat(s) * 100);
+}
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255;
+  if (f <= 1) { r *= f; g *= f; b *= f; } else { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+};
+
+/* ============================== content ============================== */
+const THEMES = {
+  yard:   { ground: '#00a800', ground2: '#00b800', track: '#ac7c00', track2: '#ac7c00', wall: '#bcbcbc', curbA: '#fcfcfc', curbB: '#f83800', deco: ['tree', 'bush', 'tree', 'flower'], label: 'Backyard' },
+  garden: { ground: '#007800', ground2: '#006800', track: '#7c7c7c', track2: '#787878', wall: '#e45c10', curbA: '#fcfcfc', curbB: '#0078f8', deco: ['bush', 'flower', 'tree', 'flower'], label: 'Garden' },
+  desert: { ground: '#f8d878', ground2: '#fce0a8', track: '#ac7c00', track2: '#ac7c00', wall: '#881400', curbA: '#fcfcfc', curbB: '#f83800', deco: ['cactus', 'rock', 'cactus', 'rock'], label: 'Desert' },
+  snow:   { ground: '#fcfcfc', ground2: '#a4e4fc', track: '#7c7c7c', track2: '#787878', wall: '#0058f8', curbA: '#fcfcfc', curbB: '#0078f8', deco: ['pine', 'pine', 'rock', 'pine'], snow: true, label: 'Snow' },
+  beach:  { ground: '#fce0a8', ground2: '#f8d878', track: '#ac7c00', track2: '#ac7c00', wall: '#00e8d8', curbA: '#fcfcfc', curbB: '#f87858', deco: ['palm', 'palm', 'rock', 'cone'], patches: '#0078f8', label: 'Beach' },
+  city:   { ground: '#bcbcbc', ground2: '#b8b8f8', track: '#7c7c7c', track2: '#787878', wall: '#fcfcfc', curbA: '#fcfcfc', curbB: '#f8b800', deco: ['building', 'building', 'lamp', 'cone'], label: 'City' },
+  night:  { ground: '#004058', ground2: '#005058', track: '#4428bc', track2: '#4428bc', wall: '#6844fc', curbA: '#fcfcfc', curbB: '#f878f8', deco: ['lamp', 'pine', 'lamp', 'rock'], night: true, label: 'Night' },
+  mount:  { ground: '#006800', ground2: '#007800', track: '#ac7c00', track2: '#ac7c00', wall: '#7c7c7c', curbA: '#fcfcfc', curbB: '#e45c10', deco: ['pine', 'rock', 'pine', 'pine'], label: 'Mountain' },
+  lake:   { ground: '#58d854', ground2: '#00b800', track: '#7c7c7c', track2: '#787878', wall: '#bcbcbc', curbA: '#fcfcfc', curbB: '#00a844', deco: ['tree', 'bush', 'flower', 'tree'], patches: '#0078f8', label: 'Lake' },
+  qual:   { ground: '#00a844', ground2: '#00a800', track: '#7c7c7c', track2: '#787878', wall: '#f8b800', curbA: '#fcfcfc', curbB: '#0078f8', deco: ['flag', 'cone', 'flag', 'bush'], label: 'Qualifier' },
+  stadium:{ ground: '#00a800', ground2: '#00b800', track: '#7c7c7c', track2: '#787878', wall: '#fcfcfc', curbA: '#fcfcfc', curbB: '#f83800', deco: ['flag', 'building', 'flag', 'cone'], label: 'Stadium' }
+};
+
+// Original layouts (grid units). Track runs from point 0 toward point 1.
+const LEVELS = [
+  { name: 'Backyard Dash',    theme: 'yard',    pts: [[0,0],[6,0],[8,2],[6,4],[0,4],[-2,2]], ai: 212, haz: { puddle: 2, oil: 0, boost: 1 }, tier: 1 },
+  { name: 'Garden Hook',      theme: 'garden',  pts: [[0,0],[7,0],[9,2],[8,5],[5,5],[4,3],[2,3],[1,6],[-1,5],[-2,2]], ai: 228, haz: { puddle: 3, oil: 1, boost: 1 }, tier: 1 },
+  { name: 'Canyon Elbow',     theme: 'desert',  pts: [[0,0],[8,0],[10,2],[10,8],[8,10],[6,8],[6,4],[4,3],[0,3],[-2,1.5]], ai: 244, haz: { puddle: 1, oil: 2, boost: 2 }, tier: 1 },
+  { name: 'Snowdrift Slalom', theme: 'snow',    pts: [[0,0],[3,-1],[6,0],[9,-1],[12,0],[13,3],[11,5],[8,4],[5,5],[2,4],[-1,5],[-2,2]], ai: 258, haz: { puddle: 3, oil: 1, boost: 2 }, tier: 2 },
+  { name: 'Boardwalk Bounce', theme: 'beach',   pts: [[0,0],[4,0],[6,3],[8,0],[12,0],[14,3],[12,7],[2,7],[-1,4]], ai: 272, haz: { puddle: 2, oil: 2, boost: 2 }, tier: 2, aiFire: true },
+  { name: 'Downtown Blocks',  theme: 'city',    pts: [[0,0],[10,0],[10,3],[6,3],[6,6],[10,6],[10,9],[0,9],[0,5],[3,5],[3,3],[0,3]], ai: 282, haz: { puddle: 2, oil: 3, boost: 2 }, tier: 2, aiFire: true },
+  { name: 'Neon Night Loop',  theme: 'night',   pts: [[0,0],[10,0],[12,2],[10,4],[4,4],[4,6],[10,6],[12,8],[10,10],[0,10],[-2,5]], ai: 294, haz: { puddle: 2, oil: 3, boost: 3 }, tier: 3, aiFire: true },
+  { name: 'Switchback Pass',  theme: 'mount',   pts: [[0,0],[0,5],[1.5,6.5],[3,5],[3,0],[4.5,-1.5],[6,0],[6,5],[7.5,6.5],[9,5],[9,0],[10,-3],[9,-5],[1,-5],[-1,-3]], ai: 304, haz: { puddle: 3, oil: 3, boost: 3 }, tier: 3, aiFire: true },
+  { name: 'Lakeside Sprint',  theme: 'lake',    pts: [[0,0],[5,-2],[10,0],[13,4],[11,8],[7,7],[5,9],[1,9],[-2,6],[-1,3]], ai: 316, haz: { puddle: 3, oil: 3, boost: 3 }, tier: 3, aiFire: true },
+  { name: 'Coin Cup Final',   theme: 'stadium', pts: [[0,0],[12,0],[14,2],[12,4],[8,4],[8,7],[12,7],[14,9],[12,11],[3,11],[3,8],[0,7],[-2,4]], ai: 328, haz: { puddle: 3, oil: 4, boost: 3 }, tier: 3, aiFire: true }
+];
+const LAPS = 3;
+const QUAL = { name: 'Qualifier Ring', theme: 'qual', pts: [[0,0],[7,0],[9,1.5],[8,4],[5,3.5],[3,5],[0,4.5],[-2,2]], ai: 236, haz: { puddle: 1, oil: 1, boost: 1 }, tier: 1, laps: 2 };
+const getLevel = L => L < 0 ? QUAL : LEVELS[L];
+const DIVISIONS = {
+  1: { name: 'Rookie Cup', short: 'Rookie', stars: 1,
+       drive: ['Wide tracks', 'Rivals drive at a relaxed pace', 'No rival rockets'],
+       math: ['Budget check: wallet − entry fee', 'Buying: wallet − price', 'Payday: coins + prize', 'Pit Crew Challenges with friendly numbers'] },
+  2: { name: 'Pro Cup', short: 'Pro', stars: 2,
+       drive: ['Narrower tracks with more oil and puddles', 'Faster rivals who take corners better', 'Rivals fire rockets starting at Race 5'],
+       math: ['NEW: Count your coins (nickels, dimes, quarters)', 'NEW: Pay with a bill and figure out your change', 'Payday: coins + prize', 'Pit Crew Challenges with bigger numbers and new question types'] },
+  3: { name: 'Champion Cup', short: 'Champion', stars: 3,
+       drive: ['Narrowest tracks and the most hazards', 'Fastest rivals who fire rockets often', 'NEW: Repairs cost 25¢ each time you spin out or get hit (up to $1.50)'],
+       math: ['NEW: Shopping cart: add up several items, then subtract the total', 'Count coins, add your prize, then subtract repairs', 'Three-step paydays', 'Pit Crew Challenges at the hardest level'] }
+};
+const divOf = L => DIVISIONS[LEVELS[L].tier];
+const REPAIR = 25, REPAIR_MAX = 150;
+const PRIZE = L => [400 + 55 * L, 270 + 38 * L, 150 + 26 * L];
+const FEE = L => 75 + 15 * L;
+const COIN_SETS = { 1: [10, 25, 10, 25], 2: [5, 10, 25, 10], 3: [5, 10, 25, 100, 10, 5] };
+const COIN_NAME = { 5: 'nickel', 10: 'dime', 25: 'quarter', 100: 'dollar coin' };
+const COIN_LABEL = { 5: '5¢', 10: '10¢', 25: '25¢', 100: '$1' };
+const SHOP = [
+  { id: 'tires', name: 'Sticky Tires', desc: 'Sharper turns and less sliding.', prices: [275, 360, 445, 530], icon: 'tire' },
+  { id: 'engine', name: 'Turbo Motor', desc: 'Faster start and a higher top speed.', prices: [325, 415, 505, 685], icon: 'bolt' },
+  { id: 'battery', name: 'Power Cell', desc: 'Raises your top speed.', prices: [250, 335, 490, 620], icon: 'battery' },
+  { id: 'ammo', name: 'Rocket Pack', desc: '+3 rockets. Press Space to fire.', price: 120, icon: 'rocket' }
+];
+function pixelIcon(rows, pal) {
+  let r = ''; rows.forEach((line, y) => [...line].forEach((ch, x) => { if (pal[ch]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`; }));
+  return `<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
+}
+const ICONS = {
+  tire: pixelIcon(['....XXXX....', '..XXXXXXXX..', '.XXX....XXX.', '.XX.oooo.XX.', 'XX.oo..oo.XX', 'XX.o.##.o.XX', 'XX.o.##.o.XX', 'XX.oo..oo.XX', '.XX.oooo.XX.', '.XXX....XXX.', '..XXXXXXXX..', '....XXXX....'], { X: '#303030', o: '#bcbcbc', '#': '#7c7c7c', '.': '#000000' }),
+  bolt: pixelIcon(['RRRRRRRRRRRR', 'RRRRRRRYYRRR', 'RRRRRRYYRRRR', 'RRRRRYYRRRRR', 'RRRRYYYYYRRR', 'RRRYYYYYRRRR', 'RRRRRYYRRRRR', 'RRRRYYRRRRRR', 'RRRYYRRRRRRR', 'RRYYRRRRRRRR', 'RYRRRRRRRRRR', 'RRRRRRRRRRRR'], { R: '#f83800', Y: '#f8b800' }),
+  battery: pixelIcon(['............', '............', 'GGGGGGGGGG..', 'GddGddGddGGG', 'GddGddGddGGG', 'GddGddGddGGG', 'GddGddGddGGG', 'GddGddGddGGG', 'GddGddGddGGG', 'GGGGGGGGGG..', '............', '............'], { G: '#58d854', d: '#005800' }),
+  rocket: pixelIcon(['.....WW.....', '....WWWW....', '....WWWW....', '...WWBBWW...', '...WWBBWW...', '...WWWWWW...', '...WWWWWW...', '..RWWWWWWR..', '.RRWWWWWWRR.', '.RR.OOOO.RR.', '.....OO.....', '.....YY.....'], { W: '#fcfcfc', B: '#3cbcfc', R: '#f83800', O: '#fca044', Y: '#f8b800' })
+};
+const CAR_COLORS = ['#f8b800', '#f83800', '#3cbcfc', '#9878f8'];
+const CAR_NAMES = ['You', 'Red Rocket', 'Blue Bolt', 'Purple Comet'];
+
+/* ============================== track build ============================== */
+function catmull(p0, p1, p2, p3, t) {
+  const t2 = t * t, t3 = t2 * t;
+  const f = (a, b, c, d) => 0.5 * ((2 * b) + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+  return [f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])];
+}
+let T = null; // current track
+function buildTrack(L) {
+  const lv = getLevel(L), th = THEMES[lv.theme], S = 140, HW = Math.round(60 - L * 0.9);
+  const P = lv.pts.map(p => [p[0] * S, p[1] * S]), n = P.length, raw = [];
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    const steps = Math.max(10, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 3));
+    for (let j = 0; j < steps; j++) raw.push(catmull(p0, p1, p2, p3, j / steps));
+  }
+  const SP = 6; let out = [raw[0]], rem = SP;
+  for (let i = 1; i <= raw.length; i++) {
+    const a = raw[i - 1], b = raw[i % raw.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let pos = 0;
+    while (pos + rem <= l) { pos += rem; out.push([a[0] + (b[0] - a[0]) * pos / l, a[1] + (b[1] - a[1]) * pos / l]); rem = SP; }
+    rem -= (l - pos);
+  }
+  const last = out[out.length - 1]; if (Math.hypot(last[0] - out[0][0], last[1] - out[0][1]) < SP * 0.6) out.pop();
+  // start line in middle of first straight
+  const mid = [(P[0][0] + P[1][0]) / 2, (P[0][1] + P[1][1]) / 2]; let bi = 0, bd = 1e18;
+  out.forEach((p, i) => { const d = (p[0] - mid[0]) ** 2 + (p[1] - mid[1]) ** 2; if (d < bd) { bd = d; bi = i; } });
+  out = out.slice(bi).concat(out.slice(0, bi));
+  const N = out.length;
+  const s = out.map((p, i) => {
+    const a = out[(i - 1 + N) % N], b = out[(i + 1) % N], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    return { x: p[0], y: p[1], ang, nx: -Math.sin(ang), ny: Math.cos(ang) };
+  });
+  const path = new Path2D(); path.moveTo(s[0].x, s[0].y); for (let i = 1; i < N; i++) path.lineTo(s[i].x, s[i].y); path.closePath();
+  let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+  s.forEach(p => { minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y); });
+  const R = rng(1000 + L * 77);
+  const track = { L, lv, th, s, n: N, hw: HW, path, minX, minY, maxX, maxY, hazards: [], coins: [], crates: [], deco: [], patches: [] };
+  const nearDist = (x, y) => { let m = 1e9; for (let i = 0; i < N; i += 3) { const d = (s[i].x - x) ** 2 + (s[i].y - y) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+  // slots along track
+  const kinds = [];
+  for (let i = 0; i < 5; i++) kinds.push('coins');
+  kinds.push('crate', 'crate');
+  for (const k of ['puddle', 'oil', 'boost']) for (let i = 0; i < lv.haz[k]; i++) kinds.push(k);
+  for (let i = kinds.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [kinds[i], kinds[j]] = [kinds[j], kinds[i]]; }
+  if (kinds[0] !== 'coins') { const j = kinds.indexOf('coins'); [kinds[0], kinds[j]] = [kinds[j], kinds[0]]; }
+  const span = N - 90;
+  kinds.forEach((k, i) => {
+    const idx = Math.floor(45 + (i + 0.5) / kinds.length * span + (R() - 0.5) * 8);
+    const sp = s[idx % N], lat = (R() - 0.5) * 1.0 * HW;
+    const at = (o, l) => { const q = s[(idx + o) % N]; return { x: q.x + q.nx * l, y: q.y + q.ny * l, ang: q.ang }; };
+    if (k === 'coins') {
+      const set = COIN_SETS[lv.tier], v = set[Math.floor(R() * set.length)];
+      const cnt = v === 100 ? 1 : 3;
+      for (let c = 0; c < cnt; c++) { const p = at(c * 5, lat * 0.8); track.coins.push({ x: p.x, y: p.y, v, taken: false }); }
+    } else if (k === 'crate') { const p = at(0, lat * 0.7); track.crates.push({ x: p.x, y: p.y, t: 0 }); }
+    else if (k === 'puddle') { const p = at(0, lat * 0.6); track.hazards.push({ k, x: p.x, y: p.y, r: 24 + R() * 6, ang: p.ang }); }
+    else if (k === 'oil') { const p = at(0, lat * 0.6); track.hazards.push({ k, x: p.x, y: p.y, r: 17, ang: p.ang }); }
+    else { const p = at(0, lat * 0.5); track.hazards.push({ k, x: p.x, y: p.y, r: 18, ang: p.ang }); }
+  });
+  // patches (water)
+  if (th.patches) {
+    for (let tries = 0; tries < 120 && track.patches.length < 4; tries++) {
+      const r = 90 + R() * 120, x = minX - 300 + R() * (maxX - minX + 600), y = minY - 300 + R() * (maxY - minY + 600);
+      if (nearDist(x, y) > r + HW + 40) track.patches.push({ x, y, r, r2: r * (0.6 + R() * 0.4) });
+    }
+  }
+  // decorations
+  const types = th.deco;
+  for (let tries = 0; tries < 900 && track.deco.length < 170; tries++) {
+    const x = minX - 650 + R() * (maxX - minX + 1300), y = minY - 650 + R() * (maxY - minY + 1300);
+    const t = types[Math.floor(R() * types.length)], big = t === 'building';
+    const nd = nearDist(x, y); if (nd < HW + (big ? 95 : 45)) continue;
+    if (track.patches.some(p => Math.hypot(p.x - x, p.y - y) < p.r + 20)) continue;
+    if (big && track.deco.some(d => d.t === 'building' && Math.abs(d.x - x) < 90 && Math.abs(d.y - y) < 90)) continue;
+    const d = { t, x, y, s: 0.8 + R() * 0.5, seed: R() };
+    if (big) { d.w = 50 + R() * 30; d.h = 50 + R() * 110; d.col = ['#c86b4f', '#5d7ec9', '#d9b44a', '#8f6fc9', '#4fa08b', '#d0d0d8'][Math.floor(R() * 6)]; }
+    track.deco.push(d);
+  }
+  // minimap
+  let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9;
+  s.forEach(p => { const u = p.x - p.y, v = (p.x + p.y) / 2; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); });
+  track.mm = { u0, u1, v0, v1 };
+  return track;
+}
+
+/* ============================== game state ============================== */
+let state = 'title';          // title | menu | countdown | race | finished | paused
+let profile = null;           // season data
+let race = null;
+let cars = [], missiles = [], parts = [], floats = [];
+let cam = { x: 0, y: 0 }, attractI = 0, gtime = 0;
+let unlockAll = store.get('ccr_unlockAll', false);
+let best = store.get('ccr_best', 0);
+
+function newProfile(startLevel) {
+  const L = startLevel || 0, u = Math.min(4, Math.floor(L * 0.45));
+  return { level: L, wallet: L ? 1000 + 550 * L : 1000, up: { tires: u, engine: u, battery: u }, ammo: 3, lives: 3,
+    stats: { q: 0, first: 0, earned: 0, spent: 0, races: 0, wins: 0, byStd: {} } };
+}
+
+function carStats(up) { return { maxS: 250 + up.engine * 18 + up.battery * 16, acc: 230 + up.engine * 45, turn: 2.6 + up.tires * 0.22, grip: 5 + up.tires * 1.6 }; }
+
+function makeCar(i, idx, lat) {
+  const sp = T.s[(idx + T.n) % T.n];
+  const c = { i, isPlayer: i === 0, color: CAR_COLORS[i], name: CAR_NAMES[i], x: sp.x + sp.nx * lat, y: sp.y + sp.ny * lat, a: sp.ang, vx: 0, vy: 0,
+    idx: (idx + T.n) % T.n, prog: 0, spin: 0, boost: 0, slow: 0, oilImm: 0, off: false, finished: false, rb: 1, lane: 0, seed: Math.random() * 10, fireCd: 6 + Math.random() * 6, lastLap: 0, wrong: 0, vf: 0 };
+  c.prog = c.idx > T.n / 2 ? c.idx - T.n : c.idx;
+  if (c.isPlayer) Object.assign(c, carStats(profile.up));
+  else { const v = [0.95, 0.99, 1.03][i - 1]; Object.assign(c, { maxS: T.lv.ai * v, acc: 250 + T.L * 8, turn: 3.1, grip: 9 }); }
+  return c;
+}
+
+function startRace(L = profile.level) {
+  T = buildTrack(L);
+  cars = [makeCar(1, -10, -T.hw * 0.42), makeCar(2, -10, T.hw * 0.42), makeCar(0, -22, -T.hw * 0.42), makeCar(3, -22, T.hw * 0.42)];
+  cars.sort((a, b) => a.i - b.i);
+  missiles = []; parts = []; floats = [];
+  race = { laps: getLevel(L).laps || LAPS, qual: L < 0, t: 0, cd: 3.6, coins: {}, coinTotal: 0, repairs: 0, finishOrder: [], endT: 0, msg: '', msgT: 0, lastBeep: 4 };
+  const p = cars[0]; cam.x = p.x; cam.y = p.y;
+  state = 'countdown';
+  hideUI(); setTouch(true);
+}
+
+/* ============================== input ============================== */
+const keys = {};
+const touch = { s: 0, g: 0, b: 0, f: 0 };
+addEventListener('keydown', e => {
+  if (e.target && (e.target.tagName === 'INPUT')) return;
+  keys[e.code] = true;
+  if (state === 'race' || state === 'countdown' || state === 'finished') {
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+    if ((e.code === 'Space' || e.code === 'KeyF') && !e.repeat) fireRocket(cars[0]);
+  }
+  if ((e.code === 'Escape' || e.code === 'KeyP') && (state === 'race' || state === 'countdown')) pauseGame();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; if (state === 'race') pauseGame(); });
+const hasTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+let lastInput = hasTouch ? 'touch' : 'key', touchWanted = false, autoGas = store.get('ccr_autogas', true);
+touch.s = 0;
+function bindTouch(id, key) {
+  const b = $(id);
+  const on = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (_) { } touch[key] = 1; b.classList.add('on'); audioInit(); if (key === 'f') fireRocket(cars[0]); };
+  const off = e => { touch[key] = 0; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+}
+bindTouch('#tG', 'g'); bindTouch('#tB', 'b'); bindTouch('#tF', 'f');
+const steerPad = $('#steer'); let steerId = null;
+function steerSet(e) {
+  const r = steerPad.getBoundingClientRect(), dx = (e.clientX - r.left) / r.width - 0.5;
+  touch.s = Math.abs(dx) < 0.05 ? 0 : clamp(dx * 2.8, -1, 1);
+  steerPad.querySelector('.sL').classList.toggle('on', touch.s < 0); steerPad.querySelector('.sR').classList.toggle('on', touch.s > 0);
+}
+steerPad.addEventListener('pointerdown', e => { e.preventDefault(); steerId = e.pointerId; try { steerPad.setPointerCapture(e.pointerId); } catch (_) { } audioInit(); steerSet(e); });
+steerPad.addEventListener('pointermove', e => { if (e.pointerId === steerId) steerSet(e); });
+const steerEnd = e => { if (e.pointerId !== steerId) return; steerId = null; touch.s = 0; steerPad.querySelectorAll('span').forEach(x => x.classList.remove('on')); };
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => steerPad.addEventListener(t, steerEnd));
+const touchShown = () => !$('#touch').hidden;
+function refreshTouch() {
+  const t = lastInput === 'touch';
+  $('#touch').hidden = !(touchWanted && t);
+  $('#tG').hidden = autoGas;
+  $('#bGas').hidden = !t; $('#bGas').textContent = 'Auto-gas: ' + (autoGas ? 'on' : 'off');
+  document.body.classList.toggle('touchmode', t);
+}
+function setTouch(on) { touchWanted = on; $('#topbtns').hidden = !on; refreshTouch(); }
+addEventListener('touchstart', () => { if (lastInput !== 'touch') { lastInput = 'touch'; refreshTouch(); } }, { passive: true });
+addEventListener('keydown', e => { if (e.target && e.target.tagName === 'INPUT') return; if (lastInput !== 'key' && /^(Arrow|Key[WASDF]|Space)/.test(e.code)) { lastInput = 'key'; refreshTouch(); } });
+['touchmove'].forEach(t => { $('#touch').addEventListener(t, e => e.preventDefault(), { passive: false }); cv.addEventListener(t, e => e.preventDefault(), { passive: false }); });
+document.addEventListener('gesturestart', e => e.preventDefault());
+$('#bPause').onclick = () => pauseGame();
+$('#bMute').onclick = () => { muted = !muted; $('#bMute').textContent = 'Sound: ' + (muted ? 'off' : 'on'); };
+$('#bGas').onclick = () => { autoGas = !autoGas; store.set('ccr_autogas', autoGas); refreshTouch(); };
+function playerInput() {
+  const brake = keys.ArrowDown || keys.KeyS || touch.b;
+  const steerK = ((keys.ArrowRight || keys.KeyD) ? 1 : 0) - ((keys.ArrowLeft || keys.KeyA) ? 1 : 0);
+  return { gas: keys.ArrowUp || keys.KeyW || touch.g || (autoGas && lastInput === 'touch' && !brake), brake, steer: steerK || touch.s };
+}
+
+/* ============================== audio ============================== */
+let AC = null, engOsc = null, engGain = null, muted = false;
+function audioInit() {
+  if (AC) { if (AC.state === 'suspended') AC.resume().catch(() => { }); return; }
+  try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    engOsc = AC.createOscillator(); engOsc.type = 'sawtooth';
+    const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+    engGain = AC.createGain(); engGain.gain.value = 0;
+    engOsc.connect(f); f.connect(engGain); engGain.connect(AC.destination); engOsc.start(); if (AC.state === 'suspended') AC.resume().catch(() => { });
+  } catch (e) { AC = null; }
+}
+function beep(freq, dur, type = 'square', vol = 0.07, slide = 0) {
+  if (!AC || muted) return;
+  try {
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+  } catch (e) { }
+}
+function noise(dur, vol = 0.12) {
+  if (!AC || muted) return;
+  try {
+    const len = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = AC.createBufferSource(), g = AC.createGain(); src.buffer = buf; g.gain.value = vol; src.connect(g); g.connect(AC.destination); src.start();
+  } catch (e) { }
+}
+addEventListener('pointerdown', audioInit); addEventListener('touchend', audioInit); addEventListener('keydown', audioInit);
+
+/* ============================== physics ============================== */
+function updateTrackPos(c) {
+  const N = T.n; let best = c.idx, bd = 1e18;
+  for (let k = -30; k <= 30; k++) { const i = (c.idx + k + N) % N, p = T.s[i]; const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2; if (d < bd) { bd = d; best = i; } }
+  let delta = best - c.idx; if (delta < -N / 2) delta += N; if (delta > N / 2) delta -= N;
+  c.idx = best; c.prog += delta; c.dist = Math.sqrt(bd);
+}
+function updateCar(c, inp, dt) {
+  const fx = Math.cos(c.a), fy = Math.sin(c.a), rx = -fy, ry = fx;
+  let vf = c.vx * fx + c.vy * fy, vl = c.vx * rx + c.vy * ry;
+  const maxS = c.maxS * (c.off ? 0.55 : 1) * (c.slow > 0 ? 0.5 : 1) * (c.boost > 0 ? 1.4 : 1) * c.rb;
+  if (c.spin > 0) {
+    c.spin -= dt; c.a += 10 * dt; vf *= Math.pow(0.25, dt); vl *= Math.pow(0.15, dt);
+  } else {
+    if (c.boost > 0) vf = Math.max(vf, maxS * 0.95);
+    if (inp.gas) vf += c.acc * dt * (vf < 0 ? 2.5 : 1);
+    else if (inp.brake) { vf -= (vf > 0 ? c.acc * 1.8 : c.acc * 0.6) * dt; if (vf < -100) vf = -100; }
+    else vf -= Math.sign(vf) * Math.min(Math.abs(vf), 70 * dt);
+    if (vf > maxS) vf = Math.max(maxS, vf - 420 * dt);
+    const steerAmt = Math.min(1, Math.abs(vf) / 70) * (vf >= 0 ? 1 : -1);
+    c.a += inp.steer * c.turn * steerAmt * dt;
+    vl *= Math.exp(-c.grip * dt);
+  }
+  c.vx = fx * vf + rx * vl; c.vy = fy * vf + ry * vl; c.vf = vf;
+  c.x += c.vx * dt; c.y += c.vy * dt;
+  if (c.boost > 0) c.boost -= dt; if (c.slow > 0) c.slow -= dt; if (c.oilImm > 0) c.oilImm -= dt;
+  updateTrackPos(c);
+  const sp = T.s[c.idx], lim = T.hw + 16;
+  c.off = c.dist > T.hw;
+  if (c.dist > lim) {
+    const nx = (c.x - sp.x) / c.dist, ny = (c.y - sp.y) / c.dist;
+    c.x = sp.x + nx * lim; c.y = sp.y + ny * lim;
+    const vn = c.vx * nx + c.vy * ny;
+    if (vn > 0) {
+      c.vx -= nx * vn * 1.6; c.vy -= ny * vn * 1.6; c.vx *= 0.82; c.vy *= 0.82;
+      if (vn > 70) { sparks(c.x + nx * 8, c.y + ny * 8, '#ffe28a', 6); if (c.isPlayer) noise(0.08, 0.08); }
+    }
+  }
+  if (c.off && Math.abs(vf) > 60 && Math.random() < 0.4) parts.push({ x: c.x, y: c.y, z: 2, vx: (Math.random() - .5) * 30, vy: (Math.random() - .5) * 30, vz: 20, life: 0.5, max: 0.5, col: 'rgba(120,90,60,.6)', size: 4 });
+  // hazards
+  for (const h of T.hazards) {
+    const d = Math.hypot(h.x - c.x, h.y - c.y);
+    if (d < h.r) {
+      if (h.k === 'puddle') { if (c.slow <= 0 && c.isPlayer) beep(180, 0.15, 'sine', 0.05, -80); c.slow = 0.35; if (Math.random() < 0.5) parts.push({ x: c.x, y: c.y, z: 3, vx: (Math.random() - .5) * 60, vy: (Math.random() - .5) * 60, vz: 60, life: 0.4, max: 0.4, col: '#9fd3ff', size: 3 }); }
+      else if (h.k === 'oil' && c.oilImm <= 0 && c.spin <= 0) { c.spin = 0.75; c.oilImm = 1.6; if (c.isPlayer) { beep(300, 0.4, 'triangle', 0.06, -250); addFloat(c.x, c.y, 'SLIP!', '#fcfcfc'); damage(c); } }
+      else if (h.k === 'boost') { if (c.boost <= 0 && c.isPlayer) beep(400, 0.3, 'sawtooth', 0.05, 500); c.boost = 0.7; }
+    }
+  }
+}
+function collideCars() {
+  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
+    const a = cars[i], b = cars[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d < 22 && d > 0.01) {
+      const nx = dx / d, ny = dy / d, push = (22 - d) / 2;
+      a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+      const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+      if (rv < 0) { const imp = -rv * 0.6; a.vx -= nx * imp; a.vy -= ny * imp; b.vx += nx * imp; b.vy += ny * imp; if ((a.isPlayer || b.isPlayer) && imp > 50) noise(0.06, 0.06); }
+    }
+  }
+}
+function aiInput(c) {
+  const N = T.n, vf = c.vf || 0;
+  const look = (c.idx + 9 + Math.floor(Math.max(0, vf) * 0.07)) % N, s = T.s[look];
+  const lane = Math.sin(gtime * 0.35 + c.seed) * 0.32 * T.hw;
+  const tx = s.x + s.nx * lane, ty = s.y + s.ny * lane;
+  const diff = wrapA(Math.atan2(ty - c.y, tx - c.x) - c.a);
+  const a1 = T.s[(c.idx + 12) % N].ang, a2 = T.s[(c.idx + 48) % N].ang, curv = Math.abs(wrapA(a2 - a1));
+  const target = c.maxS * c.rb * (1 - Math.min(0.42 - T.L * 0.012, curv * (0.37 - T.L * 0.011)));
+  return { steer: clamp(diff * 2.6, -1, 1), gas: vf < target, brake: vf > target + 45 };
+}
+function fireRocket(c) {
+  if (!c || state !== 'race' || c.spin > 0) return;
+  if (c.isPlayer) { if (profile.ammo <= 0) { beep(120, 0.1, 'square', 0.04); return; } profile.ammo--; }
+  missiles.push({ x: c.x + Math.cos(c.a) * 18, y: c.y + Math.sin(c.a) * 18, a: c.a, owner: c, life: 1.5, sp: Math.max(560, (c.vf || 0) + 330) });
+  beep(700, 0.25, 'sawtooth', 0.05, -500);
+}
+function updateMissiles(dt) {
+  for (const m of missiles) {
+    let tgt = null, td = 520;
+    for (const c of cars) {
+      if (c === m.owner || c.finished && !c.isPlayer && false) continue;
+      if (c === m.owner) continue;
+      const dx = c.x - m.x, dy = c.y - m.y, d = Math.hypot(dx, dy);
+      if (d < td && Math.abs(wrapA(Math.atan2(dy, dx) - m.a)) < 0.9) { td = d; tgt = c; }
+    }
+    if (tgt) m.a += clamp(wrapA(Math.atan2(tgt.y - m.y, tgt.x - m.x) - m.a), -3.2 * dt, 3.2 * dt);
+    m.x += Math.cos(m.a) * m.sp * dt; m.y += Math.sin(m.a) * m.sp * dt; m.life -= dt;
+    parts.push({ x: m.x, y: m.y, z: 6, vx: 0, vy: 0, vz: 10, life: 0.3, max: 0.3, col: '#ffb347', size: 4 });
+    for (const c of cars) {
+      if (c === m.owner) continue;
+      if (Math.hypot(c.x - m.x, c.y - m.y) < 16) {
+        m.life = 0; c.spin = 1.1; c.vx *= 0.3; c.vy *= 0.3; sparks(c.x, c.y, '#ff7a3d', 16); noise(0.25, 0.14);
+        addFloat(c.x, c.y, c.isPlayer ? 'OUCH!' : 'HIT!', c.isPlayer ? '#f83800' : '#f8b800'); if (c.isPlayer) damage(c);
+      }
+    }
+    let nb = 1e18; for (let i = 0; i < T.n; i += 4) { const p = T.s[i]; const d = (p.x - m.x) ** 2 + (p.y - m.y) ** 2; if (d < nb) nb = d; }
+    if (Math.sqrt(nb) > T.hw + 22) { m.life = 0; sparks(m.x, m.y, '#ffb347', 8); }
+  }
+  missiles = missiles.filter(m => m.life > 0);
+}
+function damage(c) {
+  if (!race || !c.isPlayer || T.lv.tier < 3 || race.repairs >= REPAIR_MAX) return;
+  race.repairs = Math.min(REPAIR_MAX, race.repairs + REPAIR);
+  floats.push({ x: c.x, y: c.y, z: 12, text: '-25¢ REPAIR', col: '#f83800', life: 1.3 });
+}
+function sparks(x, y, col, n) { for (let i = 0; i < n; i++) parts.push({ x, y, z: 6, vx: (Math.random() - .5) * 220, vy: (Math.random() - .5) * 220, vz: 60 + Math.random() * 120, life: 0.5, max: 0.5, col, size: 3 }); }
+function addFloat(x, y, text, col) { floats.push({ x, y, z: 30, text, col, life: 1.1 }); }
+
+function updateRace(dt) {
+  const p = cars[0];
+  race.t += dt;
+  const sorted = ranking();
+  for (const c of cars) {
+    let inp;
+    if (c.isPlayer && state === 'race') inp = playerInput();
+    else inp = aiInput(c);
+    if (!c.isPlayer) {
+      const gap = p.prog - c.prog;
+      c.rb = gap > 70 ? 1.08 : gap < -70 ? 0.93 + T.L * 0.005 : 1;
+      if (T.lv.aiFire && state === 'race' && !p.finished) {
+        c.fireCd -= dt;
+        const dx = p.x - c.x, dy = p.y - c.y, d = Math.hypot(dx, dy);
+        if (c.fireCd <= 0 && d < 260 + T.L * 15 && d > 60 && Math.abs(wrapA(Math.atan2(dy, dx) - c.a)) < 0.25 && c.spin <= 0) { fireRocket(c); c.fireCd = Math.max(4, 13 - T.L) + Math.random() * 6; }
+      }
+    }
+    updateCar(c, inp, dt);
+    // laps
+    const lap = Math.floor(c.prog / T.n);
+    if (!c.finished && c.prog >= race.laps * T.n) {
+      c.finished = true; race.finishOrder.push(c);
+      if (c.isPlayer) {
+        state = 'finished'; race.endT = 3; const place = race.finishOrder.length;
+        race.msg = place <= 3 ? `FINISHED ${ORD[place - 1]}!` : 'FINISHED 4th'; race.msgT = 3;
+        if (place <= 3) { beep(523, 0.15, 'square', 0.07); setTimeout(() => beep(659, 0.15), 150); setTimeout(() => beep(784, 0.3), 300); } else beep(200, 0.5, 'triangle', 0.07, -100);
+      }
+    }
+    if (c.isPlayer && lap > c.lastLap && lap < race.laps) {
+      c.lastLap = lap; T.coins.forEach(k => k.taken = false);
+      race.msg = lap === race.laps - 1 ? 'FINAL LAP!' : `LAP ${lap + 1}`; race.msgT = 1.8; beep(880, 0.2, 'square', 0.05);
+    }
+  }
+  collideCars();
+  // wrong way
+  if (state === 'race') {
+    const sp = T.s[p.idx], forward = (p.vx * Math.cos(sp.ang) + p.vy * Math.sin(sp.ang));
+    p.wrong = forward < -30 ? p.wrong + dt : 0;
+  }
+  // pickups
+  for (const k of T.coins) {
+    if (k.taken) continue;
+    if (Math.hypot(k.x - p.x, k.y - p.y) < 22) {
+      k.taken = true; race.coins[k.v] = (race.coins[k.v] || 0) + 1; race.coinTotal += k.v;
+      addFloat(k.x, k.y, '+' + COIN_LABEL[k.v], '#58d854'); beep(k.v >= 100 ? 1320 : 990, 0.12, 'square', 0.05, 300);
+    }
+  }
+  for (const k of T.crates) {
+    if (k.t > 0) { k.t -= dt; continue; }
+    if (Math.hypot(k.x - p.x, k.y - p.y) < 22) {
+      k.t = 10; profile.ammo = Math.min(9, profile.ammo + 2); addFloat(k.x, k.y, '+2 ROCKETS', '#f8b800'); beep(520, 0.2, 'square', 0.05, 400);
+    }
+  }
+  updateMissiles(dt);
+  if (race.msgT > 0) race.msgT -= dt;
+  if (state === 'finished') { race.endT -= dt; if (race.endT <= 0) (race.qual ? showQualResults() : showResults()); }
+}
+function ranking() {
+  return cars.slice().sort((a, b) => {
+    const fa = race.finishOrder.indexOf(a), fb = race.finishOrder.indexOf(b);
+    if (fa >= 0 && fb >= 0) return fa - fb; if (fa >= 0) return -1; if (fb >= 0) return 1;
+    return b.prog - a.prog;
+  });
+}
+
+/* ============================== rendering ============================== */
+let OX = 0, OY = 0;
+function proj(x, y, z = 0) { return [K * (x - y) + OX, K * 0.5 * (x + y) - z * K + OY]; }
+let patCache = {};
+function groundPattern(th) {
+  if (patCache[th.ground]) return patCache[th.ground];
+  const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = th.ground; g.fillRect(0, 0, 160, 160); g.fillStyle = th.ground2; g.fillRect(0, 0, 80, 80); g.fillRect(80, 80, 80, 80);
+  return patCache[th.ground] = ctx.createPattern(c, 'repeat');
+}
+function worldT(lift = 0) { ctx.setTransform(DPR * K, DPR * K * 0.5, -DPR * K, DPR * K * 0.5, DPR * OX, DPR * (OY - lift)); }
+function screenT() { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+
+function drawWorld() {
+  const th = T.th; labels = [];
+  OX = W / 2 - K * (cam.x - cam.y); OY = H / 2 + 40 * K - K * 0.5 * (cam.x + cam.y);
+  screenT(); ctx.fillStyle = th.ground; ctx.fillRect(0, 0, W, H);
+  worldT();
+  const R = Math.max(W, H * 2) / K * 0.8 + 200;
+  ctx.fillStyle = groundPattern(th); ctx.fillRect(cam.x - R, cam.y - R, R * 2, R * 2);
+  for (const p of T.patches) { ctx.fillStyle = th.patches; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r2, 0.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 6; ctx.stroke(); }
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // barrier wall (raised)
+  ctx.strokeStyle = shade(th.wall, 0.55); ctx.lineWidth = T.hw * 2 + 44; ctx.stroke(T.path);
+  worldT(7 * K); ctx.strokeStyle = th.wall; ctx.lineWidth = T.hw * 2 + 44; ctx.stroke(T.path);
+  worldT();
+  ctx.strokeStyle = shade(th.wall, 0.4); ctx.lineWidth = T.hw * 2 + 30; ctx.stroke(T.path);
+  // curb
+  ctx.strokeStyle = th.curbA; ctx.lineWidth = T.hw * 2 + 14; ctx.stroke(T.path);
+  ctx.setLineDash([18, 18]); ctx.strokeStyle = th.curbB; ctx.stroke(T.path); ctx.setLineDash([]);
+  // surface
+  ctx.strokeStyle = th.track; ctx.lineWidth = T.hw * 2; ctx.stroke(T.path);
+  ctx.strokeStyle = th.track2; ctx.lineWidth = T.hw * 1.1; ctx.stroke(T.path);
+  ctx.setLineDash([14, 22]); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 3; ctx.stroke(T.path); ctx.setLineDash([]);
+  // start line
+  const s0 = T.s[0]; ctx.save(); ctx.translate(s0.x, s0.y); ctx.rotate(s0.ang);
+  const sq = 8; for (let i = -7; i < 7; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? '#111' : '#fff'; ctx.fillRect(j * sq - sq, i * sq, sq, sq); }
+  ctx.restore();
+  // hazards
+  for (const h of T.hazards) {
+    if (h.k === 'puddle') {
+      ctx.fillStyle = 'rgba(40,110,210,.85)'; ctx.beginPath(); ctx.ellipse(h.x, h.y, h.r, h.r * 0.75, h.ang, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(180,225,255,.6)'; ctx.beginPath(); ctx.ellipse(h.x - 5, h.y - 5, h.r * 0.4, h.r * 0.22, h.ang, 0, Math.PI * 2); ctx.fill();
+    } else if (h.k === 'oil') {
+      ctx.fillStyle = 'rgba(12,10,18,.9)'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, 7); ctx.arc(h.x + 12, h.y + 6, h.r * 0.55, 0, 7); ctx.arc(h.x - 8, h.y + 12, h.r * 0.45, 0, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,100,255,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(h.x - 3, h.y - 3, h.r * 0.5, 3.5, 5.2); ctx.stroke();
+    } else {
+      ctx.save(); ctx.translate(h.x, h.y); ctx.rotate(h.ang);
+      ctx.fillStyle = '#20232e'; ctx.fillRect(-22, -16, 44, 32);
+      const flash = (Math.sin(gtime * 10) + 1) / 2;
+      for (let i = 0; i < 3; i++) { ctx.fillStyle = i === Math.floor(gtime * 6) % 3 ? '#fff6b0' : shade('#ffb347', 0.8 + flash * 0.3); ctx.beginPath(); const x = -16 + i * 12; ctx.moveTo(x, -11); ctx.lineTo(x + 9, 0); ctx.lineTo(x, 11); ctx.lineTo(x + 4, 0); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  screenT();
+  // objects
+  const objs = [];
+  const vis = (x, y, m = 160) => { const u = K * ((x - y) - (cam.x - cam.y)), v = K * 0.5 * ((x + y) - (cam.x + cam.y)); return Math.abs(u) < W / 2 + m && v > -H / 2 - m - 80 && v < H / 2 + m; };
+  for (const d of T.deco) if (vis(d.x, d.y, 220)) objs.push({ d: d.x + d.y, f: () => drawDeco(d) });
+  for (const k of T.coins) if (!k.taken && vis(k.x, k.y)) objs.push({ d: k.x + k.y, f: () => drawCoin(k) });
+  for (const k of T.crates) if (k.t <= 0 && vis(k.x, k.y)) objs.push({ d: k.x + k.y, f: () => drawCrate(k) });
+  for (const c of cars) if (vis(c.x, c.y)) objs.push({ d: c.x + c.y, f: () => drawCar(c) });
+  for (const m of missiles) objs.push({ d: m.x + m.y, f: () => drawBox(m.x, m.y, m.a, 14, 5, 4, 4, '#ff6b3d') });
+  objs.sort((a, b) => a.d - b.d); for (const o of objs) o.f();
+  for (const p of parts) { const [sx, sy] = proj(p.x, p.y, p.z); ctx.globalAlpha = clamp(p.life / p.max, 0, 1); ctx.fillStyle = p.col; ctx.fillRect(sx - p.size * K / 2, sy - p.size * K / 2, p.size * K, p.size * K); }
+  ctx.globalAlpha = 1;
+  for (const f of floats) { const [sx, sy] = proj(f.x, f.y, f.z); if (f.life > 0.15 || Math.floor(gtime * 20) % 2) labels.push({ t: f.text, x: sx, y: sy, c: f.col, s: 12 }); }
+  if (T.th.night) {
+    const [px, py] = cars.length ? proj(cars[0].x, cars[0].y) : [W / 2, H / 2];
+    const g = ctx.createRadialGradient(px, py, 60 * K, px, py, Math.max(W, H) * 0.75);
+    g.addColorStop(0, 'rgba(5,6,25,0)'); g.addColorStop(1, 'rgba(5,6,25,.72)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+  if (T.th.snow) { ctx.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 70; i++) { const x = (i * 137.5 + gtime * 18 * (1 + i % 3)) % (W + 20), y = (i * 91.3 + gtime * 60 * (1 + i % 2)) % (H + 20); ctx.fillRect(x, y, 2.5, 2.5); } }
+}
+
+function drawBox(x, y, a, L, Wd, z0, h, col, ou = 0, ov = 0, topCol) {
+  const c = Math.cos(a), s = Math.sin(a), cx = x + c * ou - s * ov, cy = y + s * ou + c * ov, hl = L / 2, hw = Wd / 2;
+  const pts = [[hl, hw], [hl, -hw], [-hl, -hw], [-hl, hw]].map(([u, v]) => [cx + c * u - s * v, cy + s * u + c * v]);
+  for (let i = 0; i < 4; i++) {
+    const p = pts[i], q = pts[(i + 1) % 4], mx = (p[0] + q[0]) / 2 - cx, my = (p[1] + q[1]) / 2 - cy, ml = Math.hypot(mx, my) || 1, nx = mx / ml, ny = my / ml;
+    if (nx + ny <= 0.001) continue;
+    const a1 = proj(p[0], p[1], z0), a2 = proj(q[0], q[1], z0), a3 = proj(q[0], q[1], z0 + h), a4 = proj(p[0], p[1], z0 + h);
+    ctx.fillStyle = shade(col, 0.66 + 0.14 * (nx - ny));
+    ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.lineTo(a3[0], a3[1]); ctx.lineTo(a4[0], a4[1]); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = topCol || col; ctx.beginPath();
+  pts.forEach((p, i) => { const r = proj(p[0], p[1], z0 + h); i ? ctx.lineTo(r[0], r[1]) : ctx.moveTo(r[0], r[1]); });
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
+}
+function drawCar(c) {
+  const [sx, sy] = proj(c.x, c.y);
+  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy + 2 * K, 19 * K, 10 * K, 0, 0, 7); ctx.fill();
+  const ca = Math.cos(c.a), sa = Math.sin(c.a);
+  const wheels = [[9, 8], [9, -8], [-9, 8], [-9, -8]].map(([u, v]) => ({ u, v, d: (c.x + ca * u - sa * v) + (c.y + sa * u + ca * v) }));
+  const cd = c.x + c.y;
+  wheels.filter(w => w.d < cd).forEach(w => drawBox(c.x, c.y, c.a, 8, 4, 0, 7, '#24242c', w.u, w.v));
+  drawBox(c.x, c.y, c.a, 27, 14, 3, 6, c.color);
+  drawBox(c.x, c.y, c.a, 11, 11, 9, 6, '#2a3350', -3, 0, shade(c.color, 1.25));
+  drawBox(c.x, c.y, c.a, 3, 15, 11, 2.5, shade(c.color, 0.8), -12, 0);
+  wheels.filter(w => w.d >= cd).forEach(w => drawBox(c.x, c.y, c.a, 8, 4, 0, 7, '#24242c', w.u, w.v));
+  if (c.boost > 0) { const bx = c.x - ca * 16, by = c.y - sa * 16; parts.push({ x: bx, y: by, z: 6, vx: -ca * 40, vy: -sa * 40, vz: 0, life: 0.25, max: 0.25, col: '#ffe28a', size: 5 }); }
+  if (c.isPlayer && state !== 'title') {
+    const [tx, ty] = proj(c.x, c.y, 30 + Math.sin(gtime * 6) * 2);
+    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.moveTo(tx - 6 * K, ty - 8 * K); ctx.lineTo(tx + 6 * K, ty - 8 * K); ctx.lineTo(tx, ty); ctx.closePath(); ctx.fill();
+  }
+}
+function drawCoin(k) {
+  const [gx, gy] = proj(k.x, k.y); const bob = 10 + Math.sin(gtime * 4 + k.x) * 2.5; const [sx, sy] = proj(k.x, k.y, bob);
+  const r = ({ 5: 8, 10: 6.8, 25: 9, 100: 10 })[k.v] * K * 1.15, w = Math.max(0.15, Math.abs(Math.cos(gtime * 3 + k.y * 0.01)));
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gx, gy, r, r * 0.45, 0, 0, 7); ctx.fill();
+  const gold = k.v === 100; ctx.fillStyle = gold ? '#ac7c00' : '#7c7c7c'; ctx.beginPath(); ctx.ellipse(sx + 1.5 * K, sy, r * w, r, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = gold ? '#f8b800' : '#fcfcfc'; ctx.beginPath(); ctx.ellipse(sx, sy, r * w, r, 0, 0, 7); ctx.fill();
+  labels.push({ t: COIN_LABEL[k.v], x: sx, y: sy - r - 4 * K, c: gold ? '#f8d878' : '#fcfcfc', s: 8 });
+}
+function drawCrate(k) {
+  const [gx, gy] = proj(k.x, k.y); ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(gx, gy, 14 * K, 7 * K, 0, 0, 7); ctx.fill();
+  const z = 4 + Math.sin(gtime * 3 + k.x) * 2; drawBox(k.x, k.y, gtime * 1.5, 15, 15, z, 13, '#e2483f', 0, 0, '#ff6f5f');
+  const [sx, sy] = proj(k.x, k.y, z + 13); labels.push({ t: 'R', x: sx, y: sy + 4 * K, c: '#fcfcfc', s: 8 });
+}
+function drawDeco(d) {
+  const [x, y] = proj(d.x, d.y); const s = K * d.s;
+  const shadow = (rx, ry) => { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, y, rx * s, ry * s, 0, 0, 7); ctx.fill(); };
+  const circ = (cx, cy, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill(); };
+  switch (d.t) {
+    case 'tree': shadow(18, 9); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(x - 3 * s, y - 18 * s, 6 * s, 18 * s); circ(x, y - 30 * s, 16 * s, '#2f7a32'); circ(x - 6 * s, y - 35 * s, 9 * s, '#47a04a'); break;
+    case 'bush': shadow(14, 7); circ(x - 7 * s, y - 6 * s, 8 * s, '#2f7a32'); circ(x + 6 * s, y - 6 * s, 8 * s, '#2f7a32'); circ(x, y - 11 * s, 9 * s, '#44993f'); break;
+    case 'flower': circ(x, y - 3 * s, 4 * s, ['#ff6fa8', '#ffd23f', '#ffffff', '#c17bff'][Math.floor(d.seed * 4)]); circ(x, y - 3 * s, 1.6 * s, '#ffb347'); break;
+    case 'pine': shadow(14, 7); ctx.fillStyle = '#5b3d22'; ctx.fillRect(x - 2.5 * s, y - 10 * s, 5 * s, 10 * s);
+      for (let i = 0; i < 3; i++) { const by = y - 8 * s - i * 13 * s, w = (16 - i * 4) * s; ctx.fillStyle = i % 2 ? '#2b6a3a' : '#23593a'; ctx.beginPath(); ctx.moveTo(x - w, by); ctx.lineTo(x + w, by); ctx.lineTo(x, by - 20 * s); ctx.closePath(); ctx.fill();
+        if (T.th.snow) { ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(x - w * 0.35, by - 13 * s); ctx.lineTo(x + w * 0.35, by - 13 * s); ctx.lineTo(x, by - 20 * s); ctx.closePath(); ctx.fill(); } } break;
+    case 'rock': shadow(13, 6); ctx.fillStyle = '#8a8580'; ctx.beginPath(); ctx.moveTo(x - 12 * s, y); ctx.lineTo(x - 8 * s, y - 10 * s); ctx.lineTo(x + 2 * s, y - 13 * s); ctx.lineTo(x + 11 * s, y - 5 * s); ctx.lineTo(x + 10 * s, y); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#a7a29c'; ctx.beginPath(); ctx.moveTo(x - 8 * s, y - 10 * s); ctx.lineTo(x + 2 * s, y - 13 * s); ctx.lineTo(x, y - 6 * s); ctx.closePath(); ctx.fill(); break;
+    case 'cactus': shadow(10, 5); ctx.fillStyle = '#3f8c4a'; ctx.fillRect(x - 4 * s, y - 30 * s, 8 * s, 30 * s); ctx.fillRect(x - 12 * s, y - 20 * s, 4 * s, 10 * s); ctx.fillRect(x - 12 * s, y - 12 * s, 9 * s, 4 * s); ctx.fillRect(x + 8 * s, y - 24 * s, 4 * s, 10 * s); ctx.fillRect(x + 3 * s, y - 16 * s, 9 * s, 4 * s); break;
+    case 'palm': shadow(16, 8); ctx.strokeStyle = '#8a6239'; ctx.lineWidth = 5 * s; ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + 8 * s, y - 22 * s, x + 4 * s, y - 42 * s); ctx.stroke();
+      ctx.strokeStyle = '#2f9a4a'; ctx.lineWidth = 4 * s; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(x + 4 * s, y - 42 * s); ctx.quadraticCurveTo(x + 4 * s + Math.cos(a) * 12 * s, y - 50 * s, x + 4 * s + Math.cos(a) * 20 * s, y - 38 * s + Math.abs(Math.sin(a)) * 4 * s); ctx.stroke(); } break;
+    case 'lamp': ctx.fillStyle = '#3d4256'; ctx.fillRect(x - 2 * s, y - 46 * s, 4 * s, 46 * s);
+      if (T.th.night) { ctx.fillStyle = '#f8d878'; ctx.beginPath(); ctx.ellipse(x, y, 16 * s, 8 * s, 0, 0, 7); ctx.fill(); }
+      circ(x, y - 47 * s, 5 * s, '#fff1b0'); break;
+    case 'flag': ctx.fillStyle = '#ddd'; ctx.fillRect(x - 1.5 * s, y - 50 * s, 3 * s, 50 * s); ctx.fillStyle = ['#e23a3a', '#ffd23f', '#45d4ff'][Math.floor(d.seed * 3)];
+      ctx.beginPath(); const wv = Math.sin(gtime * 5 + d.seed * 9) * 3 * s; ctx.moveTo(x + 1.5 * s, y - 50 * s); ctx.lineTo(x + 24 * s, y - 44 * s + wv); ctx.lineTo(x + 1.5 * s, y - 36 * s); ctx.closePath(); ctx.fill(); break;
+    case 'cone': ctx.fillStyle = '#ff7a2f'; ctx.beginPath(); ctx.moveTo(x - 6 * s, y); ctx.lineTo(x + 6 * s, y); ctx.lineTo(x, y - 16 * s); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillRect(x - 3.5 * s, y - 8 * s, 7 * s, 2.5 * s); break;
+    case 'building': drawBox(d.x, d.y, 0, d.w, d.w, 0, d.h, d.col, 0, 0, shade(d.col, 1.2));
+      if (T.th.night || T.th.label === 'City') { const [tx, ty] = proj(d.x + d.w / 2, d.y, d.h * 0.6); ctx.fillStyle = T.th.night ? 'rgba(255,230,140,.8)' : 'rgba(30,40,70,.5)'; ctx.fillRect(tx - 6 * K, ty, 4 * K, 6 * K); ctx.fillRect(tx - 14 * K, ty + 4 * K, 4 * K, 6 * K); } break;
+  }
+}
+function drawLabels() {
+  const ctx = hctx; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  for (const l of labels) {
+    ctx.font = l.s + PF; const x = Math.round(l.x), y = Math.round(l.y);
+    ctx.fillStyle = '#000'; for (const [dx, dy] of [[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2]]) ctx.fillText(l.t, x + dx, y + dy);
+    ctx.fillStyle = l.c; ctx.fillText(l.t, x, y);
+  }
+}
+function drawHUD() {
+  const ctx = hctx;
+  const p = cars[0], rk = ranking(), pos = rk.indexOf(p) + 1, lap = clamp(Math.floor(p.prog / T.n) + 1, 1, race.laps);
+  const top = 12;
+  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  const box = (x, y, w, h) => { x = Math.round(x); ctx.fillStyle = '#000'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#fcfcfc'; ctx.fillRect(x + 3, y + 3, w - 6, 3); ctx.fillRect(x + 3, y + h - 6, w - 6, 3); ctx.fillRect(x + 3, y + 3, 3, h - 6); ctx.fillRect(x + w - 6, y + 3, 3, h - 6); };
+  const txt = (t, x, y, size, col) => { ctx.font = size + PF; ctx.fillStyle = col; ctx.fillText(t, Math.round(x), Math.round(y)); };
+  box(12, top, 150, 76);
+  txt('LAP', 24, top + 30, 8, '#bcbcbc'); txt('POS', 24, top + 60, 8, '#bcbcbc');
+  txt(`${lap}/${race.laps}`, 70, top + 33, 16, '#fcfcfc');
+  txt(ORD[pos - 1].toUpperCase(), 70, top + 63, 16, pos <= 3 ? '#58d854' : '#f83800');
+  const mw = 200, mx = Math.max(174, W / 2 - mw / 2);
+  if (mx + mw < W - 12) {
+    box(mx, top, mw, 76);
+    txt('COINS', mx + 14, top + 30, 8, '#bcbcbc');
+    txt(fmt(race.coinTotal), mx + 14, top + 60, 16, '#58d854');
+    if (T.lv.tier >= 3) { box(mx, top + 82, mw, 50); txt('REPAIRS', mx + 14, top + 104, 8, '#bcbcbc'); txt('-' + fmt(race.repairs), mx + 14, top + 122, 12, race.repairs ? '#f83800' : '#bcbcbc'); }
+  }
+  const by = H - 56 - (touchShown() ? 116 : 0);
+  box(12, by, 196, 44);
+  txt('ROCKETS', 24, by + 27, 8, '#bcbcbc');
+  for (let i = 0; i < 9; i++) { ctx.fillStyle = i < profile.ammo ? '#f8b800' : '#24188c'; ctx.fillRect(100 + i * 10, by + 14, 6, 16); }
+  if (W > 560) {
+    const mmW = 164, mmH = 112, x0 = W - mmW - 12, y0 = top, m = T.mm;
+    box(x0, y0, mmW, mmH);
+    const sc = Math.min((mmW - 28) / (m.u1 - m.u0), (mmH - 28) / (m.v1 - m.v0));
+    const mp = (x, y) => [x0 + 14 + ((x - y) - m.u0) * sc + ((mmW - 28) - (m.u1 - m.u0) * sc) / 2, y0 + 14 + ((x + y) / 2 - m.v0) * sc + ((mmH - 28) - (m.v1 - m.v0) * sc) / 2];
+    ctx.fillStyle = '#7c7c7c'; T.s.forEach((s, i) => { if (i % 3) return; const [a, b] = mp(s.x, s.y); ctx.fillRect(Math.round(a) - 1, Math.round(b) - 1, 3, 3); });
+    for (const c of cars.slice().reverse()) { const [a, b] = mp(c.x, c.y), z = c.isPlayer ? 8 : 6; ctx.fillStyle = '#000'; ctx.fillRect(Math.round(a - z / 2) - 1, Math.round(b - z / 2) - 1, z + 2, z + 2); ctx.fillStyle = c.color; ctx.fillRect(Math.round(a - z / 2), Math.round(b - z / 2), z, z); }
+  }
+  ctx.textAlign = 'center';
+  const big = (t, col, size, y = H * 0.38) => { ctx.font = size + PF; const x = Math.round(W / 2); y = Math.round(y); const o = Math.max(3, size / 8);
+    ctx.fillStyle = '#000'; for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [o, o], [o * 2, o * 2]]) ctx.fillText(t, x + dx, y + dy); ctx.fillStyle = col; ctx.fillText(t, x, y); };
+  const bs = W < 600 ? 24 : 40;
+  if (state === 'countdown') { const n = Math.ceil(race.cd - 0.6); big(n > 0 ? String(n) : 'GO!', n > 0 ? '#f8b800' : '#58d854', W < 600 ? 48 : 80); big(getLevel(T.L).name.toUpperCase(), '#fcfcfc', W < 600 ? 12 : 16, H * 0.38 + 56); }
+  else if (race.msgT > 0) big(race.msg, '#f8b800', bs);
+  else if (state === 'race' && p.wrong > 1 && Math.floor(gtime * 4) % 2) big('WRONG WAY!', '#f83800', bs);
+}
+
+/* ============================== main loop ============================== */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(1 / 30, (now - lastT) / 1000); lastT = now; gtime += dt;
+  if (!T) T = buildTrack(0);
+  if (state === 'countdown') {
+    race.cd -= dt; const n = Math.ceil(race.cd - 0.6);
+    if (n !== race.lastBeep && n >= 0) { race.lastBeep = n; beep(n > 0 ? 440 : 880, n > 0 ? 0.15 : 0.4, 'square', 0.07); }
+    if (race.cd <= 0.6) state = 'race';
+    const p = cars[0]; cam.x += (p.x - cam.x) * 0.2; cam.y += (p.y - cam.y) * 0.2;
+  } else if (state === 'race' || state === 'finished') {
+    updateRace(dt);
+    const p = cars[0]; const tx = p.x + p.vx * 0.28, ty = p.y + p.vy * 0.28;
+    cam.x += (tx - cam.x) * Math.min(1, dt * 6); cam.y += (ty - cam.y) * Math.min(1, dt * 6);
+  } else if (state === 'title' || state === 'menu') {
+    attractI = (attractI + dt * 22) % T.n; const s = T.s[Math.floor(attractI)];
+    cam.x += (s.x - cam.x) * 0.05; cam.y += (s.y - cam.y) * 0.05;
+  }
+  for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.z = Math.max(0, p.z + p.vz * dt); p.vz -= 300 * dt; p.life -= dt; }
+  parts = parts.filter(p => p.life > 0); if (parts.length > 400) parts.splice(0, parts.length - 400);
+  for (const f of floats) { f.z += 30 * dt; f.life -= dt; } floats = floats.filter(f => f.life > 0);
+  drawWorld(); retro();
+  hctx.setTransform(HDPR, 0, 0, HDPR, 0, 0); hctx.clearRect(0, 0, W, H); drawLabels();
+  if (state === 'countdown' || state === 'race' || state === 'finished') drawHUD();
+  // engine sound
+  if (engGain && AC) {
+    const racing = (state === 'race' || state === 'finished' || state === 'countdown') && !muted;
+    const sp = cars[0] ? Math.abs(cars[0].vf || 0) : 0;
+    engGain.gain.setTargetAtTime(racing ? 0.025 : 0, AC.currentTime, 0.1);
+    engOsc.frequency.setTargetAtTime(55 + sp * 0.45, AC.currentTime, 0.05);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ============================== math questions ============================== */
+function digitsHTML(str, width) {
+  const pad = ' '.repeat(Math.max(0, width - str.length)) + str, dot = pad.indexOf('.');
+  return [...pad].map((ch, i) => ch === ' ' ? ' ' : ch === '.' ? '<span class="cDot">.</span>' : `<span class="${i < dot ? 'cD' : i === dot + 1 ? 'cT' : 'cH'}">${ch}</span>`).join('');
+}
+function columnHTML(q, reveal) {
+  const strs = q.terms.map(t => (t.v / 100).toFixed(2)), Ans = (q.ans / 100).toFixed(2);
+  const w = Math.max(Ans.length, ...strs.map(x => x.length));
+  const ansCell = reveal ? digitsHTML(Ans, w) : ' '.repeat(w - 1) + '<span class="qm">?</span>';
+  return `<div class="col" aria-label="Column problem">` + q.terms.map((t, i) =>
+    `<div class="r"><span class="op">${i === 0 ? ' ' : t.op === '-' ? '−' : '+'}</span>$${digitsHTML(strs[i], w)}<span class="lbl">${t.l}</span></div>`).join('') +
+    `<div class="rule"></div><div class="r"><span class="op"> </span>$${ansCell}<span class="lbl">${q.lc}</span></div></div>`;
+}
+function coinCountHTML(q, reveal) {
+  const rows = Object.keys(q.coins).map(Number).sort((a, b) => b - a).map(v =>
+    `<tr><td>${q.coins[v]} × ${COIN_NAME[v]}${q.coins[v] > 1 ? 's' : ''} (${COIN_LABEL[v]})</td><td class="m">${reveal ? fmt(q.coins[v] * v) : '?'}</td></tr>`).join('');
+  return `<div class="card" style="background:#000"><table class="coins">${rows}<tr><td><b>Total</b></td><td class="m">${reveal ? fmt(q.ans) : '?'}</td></tr></table></div>`;
+}
+function digitsOf(c, n) { const a = []; for (let i = 0; i < n; i++) { a.push(c % 10); c = Math.floor(c / 10); } return a; }
+function misconception(q, v) {
+  if (q.kind === 'count') {
+    if (v === Object.values(q.coins).reduce((a, b) => a + b, 0)) return 'You counted how many coins there are. Find what they are worth instead.';
+    return 'Find each kind of coin first: a nickel is 5¢, a dime is 10¢, a quarter is 25¢. Then add the amounts.';
+  }
+  if (q.cart && (q.terms.some(t => v === q.ans - t.v))) return 'Make sure you added every item in the cart.';
+  if (q.terms.length === 2) {
+    const a = q.terms[0].v, b = q.terms[1].v, op = q.terms[1].op, n = 5, da = digitsOf(a, n), db = digitsOf(b, n);
+    if (op === '-') {
+      if (v === a + b) return 'It looks like you added. Spending money makes your total go down, so subtract.';
+      let nb = 0; for (let i = n - 1; i >= 0; i--) nb = nb * 10 + Math.abs(da[i] - db[i]);
+      if (v === nb && nb !== q.ans) return 'Check your regrouping. When the top digit is smaller, trade 1 dime for 10 pennies, or 1 dollar for 10 dimes.';
+    } else {
+      if (v === Math.abs(a - b)) return 'It looks like you subtracted. Earning money makes your total go up, so add.';
+      let nc = 0; for (let i = n - 1; i >= 0; i--) nc = nc * 10 + (da[i] + db[i]) % 10;
+      if (v === nc && nc !== q.ans) return 'Remember to carry. 10 pennies make 1 dime, and 10 dimes make 1 dollar.';
+    }
+  }
+  if (v === q.ans * 10 || v === q.ans * 100 || v * 10 === q.ans || v * 100 === q.ans) return 'Check the decimal point. Money has two digits after the point: dimes, then pennies.';
+  return null;
+}
+function mountQuestion(el, q, onDone) {
+  if (q.kind === 'count') q.ans = Object.keys(q.coins).reduce((s, v) => s + v * q.coins[v], 0);
+  else {
+    if (!q.terms) q.terms = [{ v: q.a, l: q.la }, { v: q.b, l: q.lb, op: q.op }];
+    q.ans = q.terms.reduce((s, t, i) => i && t.op === '-' ? s - t.v : s + t.v, 0);
+  }
+  const work = reveal => q.kind === 'count' ? coinCountHTML(q, reveal) : columnHTML(q, reveal);
+  const expr = () => q.kind === 'count' ? `Your coins are worth ${fmt(q.ans)}.` : q.terms.map((t, i) => (i ? (t.op === '-' ? ' − ' : ' + ') : '') + fmt(t.v)).join('') + ' = ' + fmt(q.ans);
+  let tries = 0, done = false;
+  el.innerHTML = `<div class="q" role="group" aria-label="Money question">
+    <div class="row" style="justify-content:space-between"><div class="eyebrow">${q.tag || 'Money math'}</div><span class="chip">${q.std || '4.M.3'} · ${STD[q.std || '4.M.3']}</span></div>
+    <div class="q-prompt">${q.prompt}</div>
+    <div class="q-work">
+      <div class="colwrap">${work(false)}</div>
+      <div class="answer">
+        <div class="in"><b>$</b><input id="ans" class="box wide" type="text" ${hasTouch ? 'inputmode="none"' : 'inputmode="decimal"'} autocomplete="off" aria-label="Your answer in dollars" placeholder="0.00"></div>
+        <div class="keypad">${['7', '8', '9', '⌫', '4', '5', '6', '.', '1', '2', '3', '0'].map(k => `<button class="key" data-k="${k}" type="button">${k}</button>`).join('')}<button class="key ok" data-k="ok" type="button">CHECK</button></div>
+      </div>
+    </div>
+    ${q.kind === 'count' ? '<div class="legend"><span class="cT">10 dimes = $1.00</span><span class="cH">4 quarters = $1.00</span><span class="cD">20 nickels = $1.00</span></div>' : '<div class="legend"><span class="cD">dollars</span><span class="cDot">decimal point</span><span class="cT">dimes (tenths)</span><span class="cH">pennies (hundredths)</span></div>'}
+    <div class="fb" aria-live="polite"></div></div>`;
+  const inp = el.querySelector('#ans'), fb = el.querySelector('.fb'), colw = el.querySelector('.colwrap');
+  const check = () => {
+    if (done) return;
+    const v = parseMoney(inp.value);
+    if (v == null) { fb.className = 'fb tip'; fb.textContent = 'Type an amount like 4.75 (dollars and cents).'; return; }
+    profile.stats.q += tries === 0 ? 1 : 0;
+    if (v === q.ans) {
+      done = true; if (tries === 0) profile.stats.first++; recordStd(q.std || '4.M.3', tries === 0, false);
+      fb.className = 'fb good'; fb.textContent = 'Correct! ' + expr();
+      colw.innerHTML = work(true); beep(660, 0.12, 'square', 0.05); setTimeout(() => beep(990, 0.18, 'square', 0.05), 120);
+      el.querySelectorAll('.key').forEach(b => b.disabled = true); inp.disabled = true;
+      setTimeout(() => onDone(q.ans), 900);
+      return;
+    }
+    tries++; beep(160, 0.2, 'square', 0.05);
+    const why = misconception(q, v), tip = q.kind === 'count' ? '' : 'Line up the decimal points and start with the pennies column.';
+    if (tries === 1) { fb.className = 'fb bad'; fb.textContent = (why ? why + ' ' : 'Not quite. ') + (why && q.kind === 'count' ? '' : tip); }
+    else { fb.className = 'fb tip'; fb.textContent = (why && q.kind !== 'count' ? why + ' ' : '') + `The answer is ${fmt(q.ans)}. Look at the work, then type ${fmt(q.ans).slice(1)} to keep going.`; colw.innerHTML = work(true); }
+    inp.value = ''; if (!hasTouch) inp.focus();
+  };
+  el.querySelectorAll('.key').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; if (k === 'ok') return check();
+    if (k === '⌫') inp.value = inp.value.slice(0, -1); else if (inp.value.length < 7) inp.value += k;
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } });
+  if (!hasTouch) setTimeout(() => inp.focus(), 50);
+}
+function starsHTML(n, max = 3) { return `<span aria-label="${n} of ${max} stars" style="font-family:var(--body);font-size:22px;letter-spacing:2px;vertical-align:middle"><span style="color:var(--yellow)">${'★'.repeat(n)}</span><span style="color:#555">${'★'.repeat(max - n)}</span></span>`; }
+function divisionCard(L, highlightNew) {
+  const d = divOf(L);
+  return `<div class="card"><div class="row" style="justify-content:space-between"><h3>${d.name} ${starsHTML(d.stars)}</h3>${highlightNew ? '<span class="eyebrow" style="color:var(--yellow)">New division!</span>' : ''}</div>
+    <div class="row" style="align-items:flex-start;gap:20px">
+      <div style="flex:1 1 220px;min-width:0"><p class="muted" style="font-size:19px">ON THE TRACK</p><ul style="margin:4px 0 0;padding-left:18px;line-height:1.4">${d.drive.map(x => `<li>${x}</li>`).join('')}</ul></div>
+      <div style="flex:1 1 220px;min-width:0"><p class="muted" style="font-size:19px">MATH</p><ul style="margin:4px 0 0;padding-left:18px;line-height:1.4">${d.math.map(x => `<li>${x}</li>`).join('')}</ul></div>
+    </div></div>`;
+}
+
+/* ============================== Indiana Grade 4 standards bank ============================== */
+const STD = {
+  '4.NS.1': 'Whole numbers to 1,000,000', '4.NS.2': 'Mixed numbers & improper fractions', '4.NS.3': 'Equivalent fractions',
+  '4.NS.4': 'Compare fractions', '4.NS.5': 'Decimals: tenths & hundredths', '4.NS.6': 'Compare decimals', '4.NS.7': 'Rounding',
+  '4.CA.1': 'Multiplication', '4.CA.2': 'Division with remainders', '4.CA.3': 'Properties of multiplication', '4.CA.4': 'Factors & multiples',
+  '4.CA.5': 'Multiplicative comparison', '4.CA.6': 'Add & subtract fractions', '4.CA.7': 'Add & subtract mixed numbers', '4.CA.8': 'Fraction word problems',
+  '4.CA.9': 'Patterns & rules', '4.G.1': 'Parallelograms, rhombuses & trapezoids', '4.G.2': 'Lines of symmetry', '4.G.3': 'Classify triangles & quadrilaterals',
+  '4.M.1': 'Measure length (¼ in, ⅛ in, mm)', '4.M.2': 'Convert units', '4.M.3': 'Measurement & money word problems', '4.M.4': 'Area & perimeter',
+  '4.DA.1': 'Bar graphs & frequency tables', '4.DA.2': 'Line plots with fractions'
+};
+const STRANDS = [['NS', 'Number Sense'], ['CA', 'Computation & Algebraic Thinking'], ['G', 'Geometry'], ['M', 'Measurement'], ['DA', 'Data Analysis']];
+const strandOf = c => c.split('.')[1];
+const ALL_STD = Object.keys(STD);
+let enabledStd = store.get('ccr_stds', ALL_STD).filter(c => STD[c]); if (!enabledStd.length) enabledStd = ALL_STD.slice();
+let pccN = store.get('ccr_pcc', 2);
+let practiceStats = null;
+const curStats = () => practiceStats || profile.stats;
+function recordStd(std, first, totals = true) {
+  const st = curStats(); st.byStd = st.byStd || {};
+  const r = st.byStd[std] = st.byStd[std] || { q: 0, first: 0 };
+  r.q++; if (first) r.first++;
+  if (totals) { st.q++; if (first) st.first++; }
+}
+function pickStd(avoid = [], pool = enabledStd) {
+  const by = (curStats().byStd) || {};
+  let cands = pool.filter(c => !avoid.includes(c)); if (!cands.length) cands = pool.slice();
+  const lastStrand = avoid.length ? strandOf(avoid[avoid.length - 1]) : null;
+  const diffStrand = cands.filter(c => strandOf(c) !== lastStrand); if (diffStrand.length) cands = diffStrand;
+  const min = Math.min(...cands.map(c => (by[c] || { q: 0 }).q));
+  return pick(cands.filter(c => (by[c] || { q: 0 }).q === min));
+}
+
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => b ? gcd(b, a % b) : a;
+const comma = n => Number(n).toLocaleString('en-US');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const pad2 = n => String(n).padStart(2, '0');
+const F = (n, d) => `<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const BLANK = '<span class="blank">?</span>';
+function mixedHTML(n, d) { const w = Math.floor(n / d), r = n % d; return r === 0 ? `${w}` : w === 0 ? F(r, d) : `${w}&nbsp;${F(r, d)}`; }
+function fracText(n, d) { const w = Math.floor(n / d), r = n % d; if (!r) return String(w); const g = gcd(r, d); return (w ? w + ' ' : '') + (r / g) + '/' + (d / g); }
+const PLACE = ['ones', 'tens', 'hundreds', 'thousands', 'ten thousands', 'hundred thousands'];
+const ONES = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function w3(n) { let s = ''; if (n >= 100) { s += ONES[Math.floor(n / 100)] + ' hundred'; n %= 100; if (n) s += ' '; } if (n >= 20) { s += TENS[Math.floor(n / 10)]; if (n % 10) s += '-' + ONES[n % 10]; } else if (n) s += ONES[n]; return s; }
+function words(n) { const th = Math.floor(n / 1000), r = n % 1000; return [th ? w3(th) + ' thousand' : '', r ? w3(r) : ''].filter(Boolean).join(' '); }
+function expanded(n) { const s = String(n), out = []; [...s].forEach((ch, i) => { if (ch !== '0') out.push(+ch * 10 ** (s.length - 1 - i)); }); return out; }
+function factors(n) { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; }
+const ORDN = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+
+/* ---------- pixel-style SVG visuals ---------- */
+const SV = (w, h, inner, label) => `<svg class="vis" viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${label}">${inner}</svg>`;
+const TX = (x, y, t, o = '') => `<text x="${x}" y="${y}" ${o}>${t}</text>`;
+function fracBars(rows) {
+  const W = 300, hb = 32, gap = 14; let s = '';
+  rows.forEach((r, k) => { const y = 10 + k * (hb + gap), w = W / r.d;
+    for (let i = 0; i < r.d; i++) s += `<rect x="${80 + i * w}" y="${y}" width="${w}" height="${hb}" fill="${i < r.n ? (r.c || '#f8b800') : '#24188c'}" stroke="#fcfcfc" stroke-width="2"/>`;
+    s += TX(10, y + hb / 2 + 5, r.label || `${r.n}/${r.d}`); });
+  return SV(390, 10 + rows.length * (hb + gap), s, 'Fraction bars');
+}
+function numberLine(maxW, d, n) {
+  const x0 = 24, x1 = 376, tot = maxW * d; let s = `<line x1="${x0}" y1="40" x2="${x1}" y2="40" stroke="#fcfcfc" stroke-width="3"/>`;
+  for (let i = 0; i <= tot; i++) { const x = x0 + (x1 - x0) * i / tot, w = i % d === 0;
+    s += `<line x1="${x}" y1="${w ? 26 : 32}" x2="${x}" y2="${w ? 54 : 48}" stroke="#fcfcfc" stroke-width="${w ? 3 : 2}"/>`; if (w) s += TX(x, 78, i / d, 'text-anchor="middle"'); }
+  if (n != null) { const x = x0 + (x1 - x0) * n / tot; s += `<rect x="${x - 7}" y="33" width="14" height="14" fill="#f83800"/>`; }
+  return SV(400, 88, s, 'Number line');
+}
+function hundredGrid(n) {
+  let s = ''; for (let i = 0; i < 100; i++) { const c = i % 10, r = Math.floor(i / 10); s += `<rect x="${10 + c * 16}" y="${10 + r * 16}" width="16" height="16" fill="${i < n ? '#f8b800' : '#24188c'}" stroke="#fcfcfc" stroke-width="1"/>`; }
+  return SV(180, 180, s, 'Hundredths grid');
+}
+function barGraph(names, vals, scale, title) {
+  const max = Math.max(...vals), top = Math.ceil(max / scale) * scale + scale, steps = top / scale;
+  const H = 230, x0 = 44, y0 = 20, ph = H - y0 - 46, bw = 56, gap = 22, Wd = x0 + names.length * (bw + gap) + gap + 6; let s = '';
+  for (let i = 0; i <= steps; i++) { const y = y0 + ph - ph * i / steps; s += `<line x1="${x0}" y1="${y}" x2="${Wd - 6}" y2="${y}" stroke="#7c7c7c" stroke-width="1"/>` + TX(x0 - 6, y + 5, i * scale, 'text-anchor="end" style="font-size:10px"'); }
+  names.forEach((nm, i) => { const x = x0 + gap + i * (bw + gap), h = ph * vals[i] / top; s += `<rect x="${x}" y="${y0 + ph - h}" width="${bw}" height="${h}" fill="${CAR_COLORS[i]}"/>` + TX(x + bw / 2, y0 + ph + 20, nm, 'text-anchor="middle"'); });
+  s += TX(Wd / 2, H - 4, title, 'text-anchor="middle" style="font-size:9px;fill:#bcbcbc"');
+  return SV(Wd, H, s, title);
+}
+function linePlot(counts, den, lo, hi, label) {
+  const x0 = 30, x1 = 410, n = hi - lo, maxC = Math.max(...Object.values(counts)), base = 40 + maxC * 20;
+  let s = `<line x1="${x0}" y1="${base}" x2="${x1}" y2="${base}" stroke="#fcfcfc" stroke-width="3"/>`;
+  for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; s += `<line x1="${x}" y1="${base - 6}" x2="${x}" y2="${base + 6}" stroke="#fcfcfc" stroke-width="2"/>` + TX(x, base + 26, fracText(lo + i, den), 'text-anchor="middle" style="font-size:8px"');
+    const c = counts[lo + i] || 0; for (let k = 0; k < c; k++) s += TX(x, base - 12 - k * 20, 'X', 'text-anchor="middle" style="fill:#f8b800;font-size:13px"'); }
+  s += TX(220, base + 50, label, 'text-anchor="middle" style="fill:#bcbcbc;font-size:9px"');
+  return SV(440, base + 60, s, 'Line plot');
+}
+function shapeSVG(pts, line, label = 'Shape') {
+  const sc = 30, pad = 26, mx = Math.ceil(Math.max(...pts.map(p => p[0]))), my = Math.ceil(Math.max(...pts.map(p => p[1])));
+  let s = ''; for (let x = 0; x <= mx; x++) for (let y = 0; y <= my; y++) s += `<rect x="${pad + x * sc - 1.5}" y="${pad + y * sc - 1.5}" width="3" height="3" fill="#7c7c7c"/>`;
+  s += `<polygon points="${pts.map(p => `${pad + p[0] * sc},${pad + p[1] * sc}`).join(' ')}" fill="#0078f8" fill-opacity=".55" stroke="#fcfcfc" stroke-width="3" stroke-linejoin="round"/>`;
+  if (line) s += `<line x1="${pad + line[0] * sc}" y1="${pad + line[1] * sc}" x2="${pad + line[2] * sc}" y2="${pad + line[3] * sc}" stroke="#f8b800" stroke-width="3" stroke-dasharray="8 6"/>`;
+  return SV(mx * sc + pad * 2, my * sc + pad * 2, s, label);
+}
+const mirror = pts => { const mx = Math.max(...pts.map(p => p[0])); return pts.map(p => [mx - p[0], p[1]]); };
+function rulerIn(len, den) {
+  const x0 = 20, ppi = 62; let s = `<rect x="${x0 - 10}" y="58" width="${ppi * 6 + 20}" height="58" fill="#f8d878"/>`;
+  for (let i = 0; i <= 6 * 8; i++) { if (den === 4 && i % 2) continue; const x = x0 + ppi * i / 8, h = i % 8 === 0 ? 30 : i % 4 === 0 ? 22 : i % 2 === 0 ? 15 : 9;
+    s += `<line x1="${x}" y1="58" x2="${x}" y2="${58 + h}" stroke="#000" stroke-width="${i % 8 === 0 ? 2.5 : 1.5}"/>`; if (i % 8 === 0) s += TX(x, 108, i / 8, 'text-anchor="middle" style="fill:#000;font-size:11px"'); }
+  s += `<rect x="${x0}" y="26" width="${ppi * len / den}" height="18" fill="#f83800"/><rect x="${x0 + ppi * len / den - 4}" y="22" width="8" height="26" fill="#fcfcfc"/>`;
+  s += TX(x0 + 6, 18, 'antenna', 'style="font-size:9px;fill:#bcbcbc"') + TX(x0 + ppi * 6 - 10, 132, 'inches', 'text-anchor="end" style="font-size:9px;fill:#bcbcbc"');
+  return SV(ppi * 6 + 40, 140, s, 'Inch ruler');
+}
+function rulerMM(mm) {
+  const x0 = 20, ppc = 46; let s = `<rect x="${x0 - 10}" y="58" width="${ppc * 8 + 20}" height="58" fill="#f8d878"/>`;
+  for (let i = 0; i <= 80; i++) { const x = x0 + ppc * i / 10, h = i % 10 === 0 ? 28 : i % 5 === 0 ? 18 : 10;
+    s += `<line x1="${x}" y1="58" x2="${x}" y2="${58 + h}" stroke="#000" stroke-width="${i % 10 === 0 ? 2 : 1}"/>`; if (i % 10 === 0) s += TX(x, 106, i / 10, 'text-anchor="middle" style="fill:#000;font-size:11px"'); }
+  s += `<rect x="${x0}" y="26" width="${ppc * mm / 10}" height="18" fill="#f83800"/><rect x="${x0 + ppc * mm / 10 - 3}" y="22" width="6" height="26" fill="#fcfcfc"/>`;
+  s += TX(x0 + 6, 18, 'antenna', 'style="font-size:9px;fill:#bcbcbc"') + TX(x0 + ppc * 8 - 6, 132, 'centimeters', 'text-anchor="end" style="font-size:9px;fill:#bcbcbc"');
+  return SV(ppc * 8 + 40, 140, s, 'Centimeter ruler');
+}
+function rectSVG(L, Wd, unit, grid, hideL) {
+  const sc = Math.min(300 / L, 150 / Wd), w = L * sc, h = Wd * sc, x0 = 50, y0 = 20; let s = `<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="#00a800" stroke="#fcfcfc" stroke-width="3"/>`;
+  if (grid) { for (let i = 1; i < L; i++) s += `<line x1="${x0 + i * sc}" y1="${y0}" x2="${x0 + i * sc}" y2="${y0 + h}" stroke="#58d854" stroke-width="1"/>`; for (let j = 1; j < Wd; j++) s += `<line x1="${x0}" y1="${y0 + j * sc}" x2="${x0 + w}" y2="${y0 + j * sc}" stroke="#58d854" stroke-width="1"/>`; }
+  s += TX(x0 + w / 2, y0 + h + 24, hideL ? '?' : `${L} ${unit}`, 'text-anchor="middle"') + TX(x0 - 8, y0 + h / 2 + 5, `${Wd} ${unit}`, 'text-anchor="end"');
+  return SV(x0 + w + 20, y0 + h + 36, s, 'Rectangle');
+}
+function lShapeSVG(a, b, c, e, unit) {
+  const sc = Math.min(260 / a, 170 / b), x0 = 80, y0 = 34, X = v => x0 + v * sc, Y = v => y0 + v * sc;
+  let s = `<polygon points="${[[0, 0], [a - c, 0], [a - c, e], [a, e], [a, b], [0, b]].map(([x, y]) => `${X(x)},${Y(y)}`).join(' ')}" fill="#00a800" stroke="#fcfcfc" stroke-width="3"/>`;
+  const lab = (x, y, t, anchor = 'middle') => TX(x, y, t, `text-anchor="${anchor}" style="font-size:10px"`);
+  s += lab(X((a - c) / 2), Y(0) - 10, `${a - c} ${unit}`) + lab(X(a - c) + 8, Y(e / 2) + 5, `${e} ${unit}`, 'start') + lab(X(a - c / 2), Y(e) - 10, `${c} ${unit}`) +
+    lab(X(a) + 8, Y((e + b) / 2) + 5, `${b - e} ${unit}`, 'start') + lab(X(a / 2), Y(b) + 22, `${a} ${unit}`) + lab(X(0) - 8, Y(b / 2) + 5, `${b} ${unit}`, 'end');
+  return SV(X(a) + 80, Y(b) + 36, s, 'L-shaped figure');
+}
+
+/* ---------- question generators: d = 1 (Rookie), 2 (Pro), 3 (Champion) ---------- */
+const SHAPES = {
+  square: [[0, 0], [4, 0], [4, 4], [0, 4]], rectangle: [[0, 0], [6, 0], [6, 3], [0, 3]], isosceles: [[0, 4], [3, 0], [6, 4]],
+  scalene: [[0, 4], [2, 0], [7, 4]], equilateral: [[0, 5.2], [3, 0], [6, 5.2]], hexagon: [[1.5, 0], [4.5, 0], [6, 2.6], [4.5, 5.2], [1.5, 5.2], [0, 2.6]],
+  rhombus: [[3, 0], [6, 2], [3, 4], [0, 2]], parallelogram: [[2, 0], [7, 0], [5, 4], [0, 4]], trapezoid: [[2, 0], [5, 0], [7, 4], [0, 4]],
+  rtrapezoid: [[0, 0], [4, 0], [6, 4], [0, 4]], kite: [[3, 0], [5, 2], [3, 6], [1, 2]],
+  right: [[0, 0], [0, 4], [5, 4]], acute: [[0, 4], [2, 0], [6, 4]], obtuse: [[0, 3], [7, 3], [2, 1]]
+};
+const SYM = { square: 4, rectangle: 2, isosceles: 1, scalene: 0, equilateral: 3, hexagon: 6, rhombus: 2, parallelogram: 0, trapezoid: 1, kite: 1 };
+const SHAPE_NAME = { square: 'square', rectangle: 'rectangle', isosceles: 'triangle', scalene: 'triangle', equilateral: 'triangle', hexagon: 'hexagon', rhombus: 'rhombus', parallelogram: 'parallelogram', trapezoid: 'trapezoid', kite: 'kite', rtrapezoid: 'trapezoid' };
+const SYM_EXPLAIN = {
+  square: 'A square folds in half 4 ways: up and down, side to side, and along both diagonals.',
+  rectangle: 'A rectangle folds in half 2 ways. Folding on a diagonal does not work: the halves do not match.',
+  isosceles: 'This triangle has two equal sides, so it folds in half only one way, straight down the middle.',
+  scalene: 'All three sides are different lengths, so there is no way to fold it into matching halves.',
+  equilateral: 'All three sides are equal, so it folds in half 3 ways, one through each corner.',
+  hexagon: 'A regular hexagon folds in half 6 ways: 3 through opposite corners and 3 through opposite sides.',
+  rhombus: 'A rhombus folds in half along both diagonals: 2 lines.',
+  parallelogram: 'A parallelogram that is not a rectangle or rhombus has no lines of symmetry. The halves never match when folded.',
+  trapezoid: 'This trapezoid has matching slanted sides, so it folds in half one way, straight down the middle.',
+  kite: 'A kite folds in half along the line through its top and bottom corners: 1 line.'
+};
+const GEN = {
+  '4.NS.1': d => {
+    const max = [0, 9999, 99999, 999999][d], n = ri(Math.floor(max / 10) + 1, max), s = String(n), v = ri(0, 2);
+    if (v === 0) {
+      let i; do { i = ri(0, s.length - 1); } while (s[i] === '0');
+      const p = s.length - 1 - i, val = +s[i] * 10 ** p;
+      return { prompt: `In the number <b>${comma(n)}</b>, what is the value of the digit <b>${s[i]}</b>?`, type: 'num', ans: val,
+        check: x => x === +s[i] && val !== x ? 'That is the digit itself. What is it worth in its place?' : null,
+        hint: 'Find the digit\'s place: ones, tens, hundreds, thousands, ten thousands, or hundred thousands.', explain: `The ${s[i]} is in the ${PLACE[p]} place, so it is worth ${comma(val)}.` };
+    }
+    if (v === 1) return { prompt: `<b>${cap(words(n))}</b> fans watched the race online. Write this number in standard form.`, type: 'num', ans: n,
+      hint: 'Write the thousands part first, then the hundreds, tens, and ones. Use a 0 for any empty place.', explain: `${cap(words(n))} = ${comma(n)}.` };
+    const parts = expanded(n), wrong = new Set(), k = ri(0, parts.length - 1);
+    wrong.add(+parts.map(x => String(x)[0]).join('')); wrong.add(n - parts[k] + parts[k] * 10); if (parts[k] >= 10) wrong.add(n - parts[k] + parts[k] / 10);
+    wrong.add(n + 10 ** (s.length - 2)); wrong.add(n + 10 ** (s.length - 1));
+    const ws = [...wrong].filter(x => x !== n && x > 0).slice(0, 3), choices = shuf([n, ...ws]).map(comma);
+    return { prompt: `Which number is the same as <b>${parts.map(comma).join(' + ')}</b>?`, type: 'choice', choices, ans: comma(n),
+      hint: 'Expanded form adds up what each digit is worth. Use a 0 for any place that is missing.', explain: `${parts.map(comma).join(' + ')} = ${comma(n)}.` };
+  },
+  '4.NS.2': d => {
+    const den = pick(d === 1 ? [2, 4] : d === 2 ? [3, 4, 5, 6] : [3, 4, 5, 6, 8, 10]), w = ri(1, d === 1 ? 2 : 3), r = ri(1, den - 1), imp = w * den + r, v = ri(0, 2);
+    if (v === 0) return { prompt: `Write ${F(imp, den)} as a mixed number.`, vis: numberLine(w + 1, den, imp), type: 'frac', form: 'mixed', ans: { n: imp, d: den },
+      hint: `How many groups of ${den} fit in ${imp}? That is the whole number. The leftover parts make the fraction.`, explain: `${imp} ÷ ${den} = ${w} with ${r} left over, so ${F(imp, den)} = ${mixedHTML(imp, den)}.` };
+    if (v === 1) return { prompt: `Write ${mixedHTML(imp, den)} as an improper fraction.`, vis: numberLine(w + 1, den, imp), type: 'frac', form: 'improper', ans: { n: imp, d: den },
+      hint: `Each whole has ${den} parts. Multiply, then add the extra parts.`, explain: `${w} × ${den} = ${w * den}, and ${w * den} + ${r} = ${imp}. So ${mixedHTML(imp, den)} = ${F(imp, den)}.` };
+    const Wn = ri(2, d === 1 ? 3 : 5);
+    return { prompt: `Fill in the blank: ${Wn} = ${F(BLANK, den)}`, vis: numberLine(Wn, den, Wn * den), type: 'num', ans: Wn * den,
+      hint: `Each whole is split into ${den} equal parts.`, explain: `${Wn} wholes × ${den} parts each = ${Wn * den} parts, so ${Wn} = ${F(Wn * den, den)}.` };
+  },
+  '4.NS.3': d => {
+    const pairs = d === 1 ? [[2, 4], [2, 6], [2, 8], [3, 6], [4, 8], [5, 10], [2, 10]] : [[2, 4], [2, 6], [2, 8], [2, 10], [3, 6], [4, 8], [5, 10], [4, 100], [5, 100], [10, 100], [25, 100], [2, 100], [5, 25]];
+    const [b, B] = pick(pairs), a = ri(1, b - 1), m = B / b, c = a * m;
+    if (d === 3 && Math.random() < 0.5) return { prompt: `Fill in the blank: ${F(c, B)} = ${F(BLANK, b)}`, type: 'num', ans: a,
+      hint: `${B} ÷ ${m} = ${b}. Divide the top number by the same amount.`, explain: `${c} ÷ ${m} = ${a} and ${B} ÷ ${m} = ${b}, so ${F(c, B)} = ${F(a, b)}.` };
+    return { prompt: `Fill in the blank: ${F(a, b)} = ${F(BLANK, B)}`, vis: B <= 12 ? fracBars([{ n: a, d: b }, { n: c, d: B, c: '#58d854' }]) : null, type: 'num', ans: c,
+      check: x => x === a + (B - b) ? 'Adding the same number to the top and bottom does not keep fractions equal. Multiply instead.' : null,
+      hint: `${b} × ${m} = ${B}. Multiply the top number by the same amount.`, explain: `${a} × ${m} = ${c} and ${b} × ${m} = ${B}. The parts are smaller, but there are more of them, so ${F(a, b)} = ${F(c, B)}.` };
+  },
+  '4.NS.4': d => {
+    const dens = d === 1 ? [2, 3, 4, 6, 8] : [2, 3, 4, 5, 6, 8, 10, 100];
+    let a, b, c, e; do { b = pick(dens); e = pick(dens); a = ri(1, b - 1); c = ri(1, e - 1); } while (b === e || (a * e === c * b && Math.random() < 0.75));
+    const L = a * e, R = c * b, ans = L > R ? '>' : L < R ? '<' : '=';
+    return { prompt: `Which symbol makes this true?<br><span style="font-size:1.4em">${F(a, b)} ${BLANK} ${F(c, e)}</span>`, vis: d === 1 && b <= 10 && e <= 10 ? fracBars([{ n: a, d: b }, { n: c, d: e, c: '#58d854' }]) : null,
+      type: 'choice', choices: ['&gt;', '&lt;', '='], ans: ans === '>' ? '&gt;' : ans === '<' ? '&lt;' : '=',
+      hint: `Compare each fraction to ${F(1, 2)}, or rename both with the same denominator.`, explain: `With denominator ${b * e}: ${F(a, b)} = ${F(L, b * e)} and ${F(c, e)} = ${F(R, b * e)}. So ${F(a, b)} ${ans === '>' ? '&gt;' : ans === '<' ? '&lt;' : '='} ${F(c, e)}.` };
+  },
+  '4.NS.5': d => {
+    const v = d === 1 ? ri(0, 1) : ri(0, 3);
+    if (v === 0) { const n = d === 1 ? ri(1, 99) : ri(1, 99); const dec = (n / 100).toFixed(2);
+      return { prompt: `Write ${F(n, 100)} as a decimal.`, vis: d === 1 ? hundredGrid(n) : null, type: 'dec', ans: n / 100,
+        check: x => n < 10 && Math.round(x * 100) === n * 10 ? `${F(n, 100)} is ${n} hundredth${n > 1 ? 's' : ''}. The tenths place needs a 0.` : null,
+        hint: 'Hundredths are two places after the decimal point.', explain: `${F(n, 100)} = ${dec}. The last digit is in the hundredths place.` }; }
+    if (v === 1) { const n = ri(1, 99), dec = (n / 100).toFixed(2);
+      return { prompt: `Fill in the blank: ${dec} = ${F(BLANK, 100)}`, vis: d === 1 ? hundredGrid(n) : null, type: 'num', ans: n,
+        hint: 'Read the decimal as hundredths. 0.25 is "twenty-five hundredths."', explain: `${dec} is ${n} hundredths, so ${dec} = ${F(n, 100)}.` }; }
+    if (v === 2) { const [n, dd] = pick(d === 3 ? [[1, 2], [1, 4], [3, 4], [5, 4], [7, 4], [3, 2], [5, 2], [9, 4]] : [[1, 2], [1, 4], [3, 4], [2, 4]]);
+      return { prompt: `Write ${F(n, dd)} as a decimal.`, type: 'dec', ans: n / dd, hint: `${F(1, 2)} = 0.5 and ${F(1, 4)} = 0.25.`, explain: `${F(n, dd)} = ${(n / dd).toFixed(2)}${n > dd ? `, which is the same as ${mixedHTML(n, dd)}` : ''}.` }; }
+    const w = ri(1, 9), t = ri(0, 9), h = ri(1, 9), val = w + t / 10 + h / 100;
+    return { prompt: `Write in standard form: <b>${w} + ${(t / 10).toFixed(1)} + ${(h / 100).toFixed(2)}</b>`, type: 'dec', ans: val,
+      hint: 'The first part is ones, the next is tenths, the last is hundredths.', explain: `${w} ones, ${t} tenths, and ${h} hundredths make ${val.toFixed(2)}.` };
+  },
+  '4.NS.6': d => {
+    let a, b;
+    if (d === 1) { a = ri(1, 9) / 10; do { b = ri(1, 9) / 10; } while (b === a); }
+    else if (d === 2) { const t = ri(2, 9); a = t / 10; b = pick([(t - 1) * 10 + ri(1, 9), t * 10, (t + 1) * 10 + ri(0, 9), t * 10 + ri(1, 9)]) / 100; if (Math.random() < 0.5) [a, b] = [b, a]; }
+    else { const w = ri(0, 2); a = w + ri(1, 9) / 10; b = pick([w + ri(10, 99) / 100, w + 1 + ri(1, 9) / 100, a]); if (Math.random() < 0.5) [a, b] = [b, a]; }
+    const A = Math.round(a * 100), B = Math.round(b * 100), ans = A > B ? '&gt;' : A < B ? '&lt;' : '=';
+    const show = x => (Math.round(x * 100) % 10 === 0 && Math.random() < 0.7 ? x.toFixed(1) : x.toFixed(2));
+    const sa = show(a), sb = show(b);
+    return { prompt: `Which symbol makes this true?<br><span style="font-family:var(--mono);font-size:1.1em">${sa} ${BLANK} ${sb}</span>`, type: 'choice', choices: ['&gt;', '&lt;', '='], ans,
+      hint: 'Write both numbers with two decimal places (like 0.50 and 0.45), then compare.', explain: `${sa} = ${(A / 100).toFixed(2)} and ${sb} = ${(B / 100).toFixed(2)}. ${A} hundredths ${ans} ${B} hundredths.` };
+  },
+  '4.NS.7': d => {
+    const [n, p] = pick(d === 1 ? [[ri(101, 999), 10], [ri(101, 999), 100], [ri(1001, 9999), 100]] : d === 2 ? [[ri(10001, 99999), 1000], [ri(10001, 99999), 100], [ri(1001, 9999), 1000]] : [[ri(100001, 999999), 10000], [ri(100001, 999999), 100000], [ri(100001, 999999), 1000]]);
+    const nm = { 10: 'ten', 100: 'hundred', 1000: 'thousand', 10000: 'ten thousand', 100000: 'hundred thousand' }[p], lo = Math.floor(n / p) * p, ans = Math.round(n / p) * p, nd = Math.floor((n % p) / (p / 10));
+    return { prompt: `The stadium sold <b>${comma(n)}</b> tickets. Round ${comma(n)} to the nearest <b>${nm}</b>.`, type: 'num', ans,
+      check: x => x === lo && ans !== lo ? 'Check the next digit to the right. It is 5 or more, so round up.' : x === lo + p && ans === lo ? 'The next digit is less than 5, so the place stays the same.' : null,
+      hint: `Look at the digit just to the right of the ${nm}s place. If it is 5 or more, round up.`, explain: `${comma(n)} is between ${comma(lo)} and ${comma(lo + p)}. The next digit is ${nd}, so it rounds to ${comma(ans)}.` };
+  },
+  '4.CA.1': d => {
+    let a, b; if (d === 1) { a = ri(12, 99); b = ri(2, 9); } else if (d === 2) { a = Math.random() < 0.6 ? ri(102, 999) : ri(1002, 4999); b = ri(3, 9); } else { a = ri(12, 99); b = ri(12, 99); }
+    const prompt = pick([`Each lap of the track is <b>${comma(a)} meters</b>. How many meters is <b>${b} laps</b>?`, `A box holds <b>${comma(a)} bolts</b>. How many bolts are in <b>${b} boxes</b>?`, `<b>${b}</b> rows of seats each hold <b>${comma(a)}</b> fans. How many fans in all?`]);
+    let explain;
+    if (b < 10) { const p = expanded(a); explain = `${comma(a)} × ${b} = ${p.map(x => `(${comma(x)} × ${b})`).join(' + ')} = ${p.map(x => comma(x * b)).join(' + ')} = ${comma(a * b)}.`; }
+    else { const at = a - a % 10, ao = a % 10, bt = b - b % 10, bo = b % 10, pp = [at * bt, at * bo, ao * bt, ao * bo].filter(x => x); explain = `Break apart ${a} = ${at} + ${ao} and ${b} = ${bt} + ${bo}. Partial products: ${pp.map(comma).join(' + ')} = ${comma(a * b)}.`; }
+    return { prompt, type: 'num', ans: a * b, hint: 'Break a number apart by place value, multiply each part, then add the partial products.', explain };
+  },
+  '4.CA.2': d => {
+    const b = ri(3, 9), q = d === 1 ? ri(4, 12) : d === 2 ? ri(20, 150) : ri(150, 999), r = d === 1 && Math.random() < 0.4 ? 0 : ri(0, b - 1), a = q * b + r;
+    return { prompt: `The pit crew has <b>${comma(a)} bolts</b>. Each truck needs <b>${b} bolts</b>. How many trucks can they fix, and how many bolts are left over?`, type: 'qr', ans: { q, r }, divisor: b, labels: ['trucks', 'left over'],
+      hint: `What times ${b} gets close to ${comma(a)} without going over? The leftover must be less than ${b}.`, explain: `${b} × ${comma(q)} = ${comma(q * b)}, and ${comma(a)} − ${comma(q * b)} = ${r}. So ${comma(q)} trucks with ${r} bolt${r === 1 ? '' : 's'} left over.` };
+  },
+  '4.CA.3': d => {
+    const v = d === 1 ? ri(0, 1) : d === 2 ? ri(0, 3) : ri(1, 3), a = ri(3, 9), b = ri(3, 12), c = ri(2, 9);
+    if (v === 0) return { prompt: `Fill in the blank: ${a} × ${b} = ${b} × ${BLANK}`, type: 'num', ans: a, hint: 'Look at which numbers are on each side.', explain: `Commutative property: you can multiply in any order. ${a} × ${b} = ${b} × ${a} = ${a * b}.` };
+    if (v === 1) return { prompt: `Fill in the blank: (${a} × ${b}) × ${c} = ${a} × (${b} × ${BLANK})`, type: 'num', ans: c, hint: 'The same three numbers are on both sides. Only the grouping changes.', explain: `Associative property: you can group factors either way. Both sides equal ${a * b * c}.` };
+    const n = ri(2, 4) * 10 + ri(1, 9), t = n - n % 10, o = n % 10;
+    if (v === 2) return d === 3 ? { prompt: `Use the distributive property: ${a} × ${n} = (${a} × ${t}) + (${a} × ${o}). What is ${a} × ${n}?`, type: 'num', ans: a * n, hint: `Find ${a} × ${t} and ${a} × ${o}, then add.`, explain: `${a} × ${t} = ${a * t} and ${a} × ${o} = ${a * o}. ${a * t} + ${a * o} = ${a * n}.` }
+      : { prompt: `Fill in the blank: ${a} × ${n} = (${a} × ${t}) + (${a} × ${BLANK})`, type: 'num', ans: o, hint: `Break ${n} into tens and ones.`, explain: `${n} = ${t} + ${o}, so ${a} × ${n} = (${a} × ${t}) + (${a} × ${o}). That is the distributive property.` };
+    const kind = ri(0, 2), eq = [`${a} × ${b} = ${b} × ${a}`, `(${a} × ${b}) × ${c} = ${a} × (${b} × ${c})`, `${a} × ${n} = (${a} × ${t}) + (${a} × ${o})`][kind], names = ['Commutative', 'Associative', 'Distributive'];
+    return { prompt: `Which property does this show?<br><b>${eq}</b>`, type: 'choice', choices: names, ans: names[kind], hint: 'Commutative = swap the order. Associative = change the grouping. Distributive = break a number apart.', explain: ['Swapping the order of the factors is the commutative property.', 'Changing which factors are grouped is the associative property.', 'Breaking a factor into parts and multiplying each part is the distributive property.'][kind] };
+  },
+  '4.CA.4': d => {
+    const Ns = d === 1 ? [12, 15, 16, 18, 20, 24] : d === 2 ? [24, 28, 30, 32, 36, 40, 42, 45, 48] : [48, 54, 56, 60, 63, 64, 72, 75, 80, 84, 90, 96, 100];
+    const v = d === 1 ? ri(0, 1) : ri(0, 2);
+    if (v === 0) { const N = pick(Ns), fs = factors(N).filter(f => f > 1 && f < N), c = pick(fs), non = shuf([...Array(Math.min(N - 2, 20))].map((_, i) => i + 2).filter(x => N % x)).slice(0, 3);
+      return { prompt: `Which number is a <b>factor</b> of <b>${N}</b>?`, type: 'choice', choices: shuf([c, ...non]).map(String), ans: String(c), hint: `A factor divides ${N} evenly with nothing left over.`, explain: `${c} × ${N / c} = ${N}, so ${c} is a factor of ${N}.` }; }
+    if (v === 1) { const k = ri(3, d === 1 ? 6 : 9), c = k * ri(3, 12), non = shuf([c + 1, c - 1, c + 2, c + k + 1, c - k + 1].filter(x => x % k && x > 0)).slice(0, 3);
+      return { prompt: `Which number is a <b>multiple</b> of <b>${k}</b>?`, type: 'choice', choices: shuf([c, ...non]).map(String), ans: String(c), hint: `Multiples of ${k} are what you get when you multiply ${k} by 1, 2, 3, 4, and so on.`, explain: `${k} × ${c / k} = ${c}, so ${c} is a multiple of ${k}.` }; }
+    const N = pick(Ns), fs = factors(N), pairs = fs.filter(f => f * f <= N).map(f => `${f} × ${N / f}`);
+    return { prompt: `How many factors does <b>${N}</b> have? (Count 1 and ${N} too.)`, type: 'num', ans: fs.length, hint: 'List factor pairs: 1 × ' + N + ', then try 2, 3, 4, and so on.', explain: `Factor pairs: ${pairs.join(', ')}. The factors are ${fs.join(', ')}: that is ${fs.length} factors.` };
+  },
+  '4.CA.5': d => {
+    const [A, B] = shuf(['Red Rocket', 'Blue Bolt', 'Purple Comet']), thing = pick(['coins', 'laps', 'rockets']), s = ri(3, d === 1 ? 9 : 15), k = ri(2, d === 1 ? 5 : 9), v = ri(0, 2);
+    if (v === 0) return { prompt: `${A} collected <b>${s} ${thing}</b>. ${B} collected <b>${k} times as many</b>. How many ${thing} did ${B} collect?`, type: 'num', ans: s * k,
+      check: x => x === s + k ? '"Times as many" means multiply, not add.' : null, hint: '"Times as many" means multiply.', explain: `${k} times as many as ${s} is ${s} × ${k} = ${s * k}.` };
+    if (v === 1) return { prompt: `${A} has <b>${s * k} ${thing}</b>. That is <b>${k} times as many</b> as ${B}. How many ${thing} does ${B} have?`, type: 'num', ans: s,
+      check: x => x === s * k * k ? `${A} has more, so ${B}'s number must be smaller. Divide.` : null, hint: `Think: what number times ${k} equals ${s * k}?`, explain: `${s * k} ÷ ${k} = ${s}, because ${s} × ${k} = ${s * k}.` };
+    const times = Math.random() < 0.5, ch = [`${s} × ${k} = ?`, `${s} + ${k} = ?`, `${s} − ${k} = ?`, `${s} ÷ ${k} = ?`];
+    return { prompt: `${A} has <b>${s} ${thing}</b>. ${B} has <b>${times ? `${k} times as many` : `${k} more`}</b>. Which equation finds how many ${thing} ${B} has?`, type: 'choice', choices: ch, ans: ch[times ? 0 : 1],
+      hint: '"Times as many" means multiply. "More than" means add.', explain: times ? `"${k} times as many" is a multiplicative comparison: ${s} × ${k} = ${s * k}.` : `"${k} more" is an additive comparison: ${s} + ${k} = ${s + k}.` };
+  },
+  '4.CA.6': d => {
+    const den = pick(d === 1 ? [4, 5, 6, 8] : [3, 4, 5, 6, 8, 10]), v = d === 1 ? ri(0, 1) : ri(0, 2);
+    if (v === 0) { const a = ri(1, den - 1), b = ri(1, d === 1 ? den - a : den - 1);
+      return { prompt: `${F(a, den)} + ${F(b, den)} = ?`, vis: fracBars([{ n: a, d: den }, { n: b, d: den, c: '#58d854' }]), type: 'frac', ans: { n: a + b, d: den },
+        hint: 'When the denominators match, add the numerators. The denominator stays the same.', explain: `${a} + ${b} = ${a + b} ${den}ths, so the answer is ${F(a + b, den)}${a + b > den ? ` = ${mixedHTML(a + b, den)}` : a + b === den ? ' = 1' : ''}.` }; }
+    if (v === 1) { const a = ri(2, den), b = ri(1, a - 1);
+      return { prompt: `${F(a, den)} − ${F(b, den)} = ?`, vis: fracBars([{ n: a, d: den }]), type: 'frac', ans: { n: a - b, d: den },
+        hint: 'Subtract the numerators. The denominator stays the same.', explain: `${a} − ${b} = ${a - b}, so the answer is ${F(a - b, den)}.` }; }
+    const n = ri(2, Math.min(5, den - 1)), u = F(1, den), ch = [Array(n).fill(u).join(' + '), `${u} + ${F(n, den)}`, Array(n).fill(F(1, n)).join(' + '), Array(n + 1).fill(u).join(' + ')];
+    return { prompt: `Which is the same as ${F(n, den)}?`, type: 'choice', choices: shuf(ch), ans: ch[0], hint: `${F(n, den)} means ${n} pieces that are each ${u}.`, explain: `${F(n, den)} is ${n} copies of ${u}: ${ch[0]}.` };
+  },
+  '4.CA.7': d => {
+    const den = pick([3, 4, 5, 6, 8, 10]); let w1 = ri(1, 4), w2 = ri(1, 3), n1, n2, op = '+';
+    if (d === 1) { n1 = ri(1, den - 2); n2 = ri(1, den - 1 - n1); }
+    else if (d === 2) { n1 = ri(2, den - 1); n2 = ri(den - n1, den - 1); }
+    else { op = '−'; n1 = ri(1, den - 2); n2 = ri(n1 + 1, den - 1); if (w1 <= w2) w1 = w2 + ri(1, 2); }
+    const A = w1 * den + n1, B = w2 * den + n2, ans = op === '+' ? A + B : A - B;
+    return { prompt: `${mixedHTML(A, den)} ${op} ${mixedHTML(B, den)} = ?`, type: 'frac', ans: { n: ans, d: den },
+      hint: op === '+' ? 'Add the whole numbers, then add the fractions. If the fractions make more than 1 whole, regroup.' : `The first fraction is smaller, so trade 1 whole for ${F(den, den)} first.`,
+      explain: op === '+' ? `${w1} + ${w2} = ${w1 + w2} and ${F(n1, den)} + ${F(n2, den)} = ${F(n1 + n2, den)}. Total: ${mixedHTML(ans, den)}.` : `Rename ${mixedHTML(A, den)} as ${w1 - 1}&nbsp;${F(n1 + den, den)}. Then ${w1 - 1} − ${w2} = ${w1 - 1 - w2} and ${F(n1 + den, den)} − ${F(n2, den)} = ${F(n1 + den - n2, den)}. Answer: ${mixedHTML(ans, den)}.` };
+  },
+  '4.CA.8': d => {
+    const den = pick([3, 4, 5, 6, 8, 10]);
+    if (d === 3) { const w1 = ri(2, 4), w2 = ri(1, w1 - 1), n1 = ri(0, den - 1), n2 = ri(1, den - 1), A = w1 * den + n1, B = w2 * den + n2;
+      return { prompt: `Red Rocket drove <b>${mixedHTML(A, den)} miles</b>. Blue Bolt drove <b>${mixedHTML(B, den)} miles</b>. How much farther did Red Rocket drive?`, type: 'frac', unit: 'miles', ans: { n: A - B, d: den },
+        hint: '"How much farther" means subtract. Regroup a whole if you need to.', explain: `${mixedHTML(A, den)} − ${mixedHTML(B, den)} = ${mixedHTML(A - B, den)} miles.` }; }
+    if (Math.random() < 0.5) { const a = ri(1, den - 2), b = ri(1, den - 1 - a);
+      return { prompt: `You drove ${F(a, den)} of the track, then ${F(b, den)} more. How much of the track have you driven?`, vis: d === 1 ? fracBars([{ n: a, d: den }, { n: b, d: den, c: '#58d854' }]) : null, type: 'frac', ans: { n: a + b, d: den },
+        hint: 'Put the two parts together: add the numerators.', explain: `${F(a, den)} + ${F(b, den)} = ${F(a + b, den)} of the track.` }; }
+    const a = ri(2, den), b = ri(1, a - 1);
+    return { prompt: `The pit crew had ${F(a, den)} of a can of paint. They used ${F(b, den)} of the can on your truck. How much paint is left?`, vis: d === 1 ? fracBars([{ n: a, d: den }]) : null, type: 'frac', ans: { n: a - b, d: den },
+      hint: '"How much is left" means subtract.', explain: `${F(a, den)} − ${F(b, den)} = ${F(a - b, den)} of a can.` };
+  },
+  '4.CA.9': d => {
+    const v = d === 1 ? 0 : ri(0, 2);
+    if (v === 0) { const mult = d === 3 && Math.random() < 0.5, s = ri(1, mult ? 4 : 9), k = mult ? ri(2, 3) : ri(2, d === 1 ? 6 : 12), nth = ri(5, mult ? 5 : 7), seq = [s];
+      for (let i = 1; i < nth; i++) seq.push(mult ? seq[i - 1] * k : seq[i - 1] + k);
+      return { prompt: `Rule: <b>${mult ? 'multiply by' : 'add'} ${k}</b>. The pattern starts at <b>${s}</b>. What is the <b>${ORDN[nth]}</b> number in the pattern?`, type: 'num', ans: seq[nth - 1],
+        hint: 'Write the numbers one at a time, using the rule each time.', explain: `The pattern is ${seq.join(', ')}. The ${ORDN[nth]} number is ${seq[nth - 1]}.` }; }
+    const mult = Math.random() < 0.6, k = ri(2, 9), f = x => mult ? x * k : x + k, xs = [1, 2, 3, 4];
+    const table = `<table class="tbl"><tr><th>Laps</th>${xs.map(x => `<td>${x}</td>`).join('')}</tr><tr><th>Points</th>${xs.map(x => `<td>${f(x)}</td>`).join('')}</tr></table>`;
+    if (v === 1) { const X = ri(6, 10);
+      return { prompt: `The table shows the points you score for laps you finish. How many points for <b>${X} laps</b>?`, vis: table, type: 'num', ans: f(X),
+        hint: 'Find the rule that turns each number of laps into points.', explain: mult ? `Points are always laps × ${k}. ${X} × ${k} = ${f(X)}.` : `Points are always laps + ${k}. ${X} + ${k} = ${f(X)}.` }; }
+    const ch = mult ? [`Multiply by ${k}`, `Add ${k}`, `Add ${k - 1}`, `Multiply by ${k + 1}`] : [`Add ${k}`, `Multiply by ${k}`, `Add ${k + 1}`, `Multiply by 2`];
+    return { prompt: 'Which rule turns laps into points?', vis: table, type: 'choice', choices: shuf([...new Set(ch)]), ans: ch[0], hint: 'Test the rule on every column, not just the first one.', explain: `${ch[0]} works for every column: ${xs.map(x => `${x} → ${f(x)}`).join(', ')}.` };
+  },
+  '4.G.1': d => {
+    if (d >= 2 && Math.random() < 0.4) { const qs = [['Which shape has exactly one pair of parallel sides?', 'Trapezoid', 'A trapezoid has exactly one pair of parallel sides.'], ['Which shape always has 4 sides that are the same length?', 'Rhombus', 'A rhombus always has 4 equal sides.'], ['A rhombus is always a special kind of which shape?', 'Parallelogram', 'A rhombus has two pairs of parallel sides, so it is always a parallelogram.']];
+      const [p, a, e] = pick(qs); return { prompt: p, type: 'choice', choices: ['Trapezoid', 'Parallelogram', 'Rhombus', 'Rectangle'], ans: a, hint: 'Think about parallel sides and equal sides.', explain: e }; }
+    const k = pick(d === 1 ? ['trapezoid', 'parallelogram', 'rectangle', 'rhombus'] : ['trapezoid', 'rtrapezoid', 'parallelogram', 'rhombus', 'rectangle']), pts = Math.random() < 0.5 ? mirror(SHAPES[k]) : SHAPES[k];
+    const name = { trapezoid: 'Trapezoid', rtrapezoid: 'Trapezoid', parallelogram: 'Parallelogram', rhombus: 'Rhombus', rectangle: 'Rectangle' }[k];
+    const ex = { Trapezoid: 'It has exactly one pair of parallel sides, so it is a trapezoid.', Parallelogram: 'Both pairs of opposite sides are parallel, but the sides are not all equal and there are no right angles. It is a parallelogram.', Rhombus: 'All 4 sides are the same length (count the dots) and opposite sides are parallel. It is a rhombus.', Rectangle: 'It has 4 right angles and opposite sides are parallel. It is a rectangle.' };
+    return { prompt: 'What is the <b>best</b> name for this shape?', vis: shapeSVG(pts, null, 'Quadrilateral on a dot grid'), type: 'choice', choices: ['Trapezoid', 'Parallelogram', 'Rhombus', 'Rectangle'], ans: name,
+      hint: 'Use the dots to check which sides are parallel and which sides are the same length.', explain: ex[name] };
+  },
+  '4.G.2': d => {
+    if (Math.random() < 0.5) {
+      const opts = [['rectangle', [3, -0.5, 3, 3.5], true], ['rectangle', [0, 0, 6, 3], false], ['isosceles', [3, -0.5, 3, 4.5], true], ['parallelogram', [3.5, -0.5, 3.5, 4.5], false], ['square', [0, 0, 4, 4], true], ['kite', [3, -0.5, 3, 6.5], true], ['scalene', [2, -0.5, 2, 4.5], false]];
+      const [k, line, yes] = pick(opts);
+      return { prompt: 'Is the dashed line a <b>line of symmetry</b>?', vis: shapeSVG(SHAPES[k], line, 'Shape with a dashed line'), type: 'choice', choices: ['Yes', 'No'], ans: yes ? 'Yes' : 'No',
+        hint: 'Imagine folding the shape on the dashed line. Would the two halves match exactly?', explain: yes ? 'If you fold on the dashed line, both halves match exactly.' : 'If you fold on the dashed line, the two halves do not match, so it is not a line of symmetry.' };
+    }
+    const k = pick(d === 1 ? ['square', 'rectangle', 'isosceles', 'scalene'] : ['square', 'rectangle', 'isosceles', 'scalene', 'hexagon', 'rhombus', 'parallelogram', 'kite', 'equilateral', 'trapezoid']);
+    return { prompt: `How many lines of symmetry does this ${SHAPE_NAME[k]} have?`, vis: shapeSVG(SHAPES[k], null, SHAPE_NAME[k]), type: 'num', ans: SYM[k],
+      check: x => k === 'rectangle' && x === 4 ? 'Try folding a rectangle on a diagonal. Do the halves really match?' : k === 'parallelogram' && x === 2 ? 'Check by folding. The halves of a slanted parallelogram never match.' : null,
+      hint: 'Count every way you could fold the shape so both halves match.', explain: SYM_EXPLAIN[k] };
+  },
+  '4.G.3': d => {
+    const v = d === 1 ? 0 : ri(0, 2);
+    if (v === 0) { const k = pick(['right', 'acute', 'obtuse']), pts = Math.random() < 0.5 ? mirror(SHAPES[k]) : SHAPES[k];
+      return { prompt: 'Is this triangle <b>right</b>, <b>acute</b>, or <b>obtuse</b>?', vis: shapeSVG(pts, null, 'Triangle on a dot grid'), type: 'choice', choices: ['Right', 'Acute', 'Obtuse'], ans: cap(k),
+        hint: 'Compare each corner to the corner of a sheet of paper. That square corner is a right angle.', explain: { right: 'One angle is a square corner (a right angle), so it is a right triangle.', acute: 'All three angles are smaller than a right angle, so it is an acute triangle.', obtuse: 'One angle is wider than a right angle, so it is an obtuse triangle.' }[k] }; }
+    if (v === 1) { const [k, n] = pick([['rectangle', 4], ['rtrapezoid', 2], ['parallelogram', 0], ['right', 1], ['square', 4], ['kite', 0], ['acute', 0]]);
+      return { prompt: 'How many <b>right angles</b> does this shape have?', vis: shapeSVG(Math.random() < 0.5 ? mirror(SHAPES[k]) : SHAPES[k], null, 'Shape on a dot grid'), type: 'num', ans: n,
+        hint: 'A right angle is a square corner. Check each corner using the grid lines.', explain: `This shape has ${n} right angle${n === 1 ? '' : 's'}. Sides that meet at a right angle are perpendicular.` }; }
+    const [p, a, ch, e] = pick([['Which shape has 2 pairs of parallel sides and 4 right angles?', 'Rectangle', ['Rectangle', 'Trapezoid', 'Rhombus', 'Kite'], 'A rectangle has 2 pairs of parallel sides and 4 right angles.'],
+      ['Which triangle always has two sides that are perpendicular?', 'Right triangle', ['Right triangle', 'Acute triangle', 'Obtuse triangle'], 'Perpendicular sides meet at a right angle, so only a right triangle has them.'],
+      ['Which shape has no parallel sides?', 'Kite', ['Kite', 'Trapezoid', 'Parallelogram', 'Rectangle'], 'A kite has no parallel sides. The others all have at least one pair.']]);
+    return { prompt: p, type: 'choice', choices: ch, ans: a, hint: 'Parallel lines never meet. Perpendicular lines meet at a right angle.', explain: e };
+  },
+  '4.M.1': d => {
+    if (d === 3) { const mm = ri(15, 78);
+      return { prompt: 'How long is the red antenna? Measure to the nearest <b>millimeter</b>.', vis: rulerMM(mm), type: 'num', unit: 'mm', ans: mm,
+        check: x => x === Math.floor(mm / 10) ? 'That is centimeters. Each small mark is 1 millimeter, and 1 cm = 10 mm.' : null,
+        hint: 'Each numbered mark is 1 centimeter = 10 millimeters. Count the small marks past the last number.', explain: `It reaches ${Math.floor(mm / 10)} cm and ${mm % 10} more millimeters: ${Math.floor(mm / 10)} × 10 + ${mm % 10} = ${mm} mm.` }; }
+    const den = d === 1 ? 4 : 8, len = ri(den + 1, 5 * den);
+    return { prompt: `How long is the red antenna? Measure to the nearest <b>${d === 1 ? 'quarter' : 'eighth'} inch</b>.`, vis: rulerIn(len, den), type: 'frac', unit: 'inches', ans: { n: len, d: den },
+      hint: `Count whole inches first. Then count the small spaces past the last whole inch. Each space is ${F(1, den)} inch.`, explain: `It ends ${Math.floor(len / den)} whole inches and ${len % den} ${den === 4 ? 'quarter' : 'eighth'}${len % den === 1 ? '' : 's'} past 0: ${mixedHTML(len, den)} inches.` };
+  },
+  '4.M.2': d => {
+    const C = [['km', 'm', 1000, 'The road race is'], ['m', 'cm', 100, 'The truck\'s jump was'], ['kg', 'g', 1000, 'The truck weighs'], ['lb', 'oz', 16, 'The battery weighs'], ['L', 'mL', 1000, 'The fuel tank holds'], ['hr', 'min', 60, 'The race lasted'], ['min', 'sec', 60, 'The pit stop took']];
+    const [big, small, f, ctxs] = pick(d === 1 ? C.filter(c => c[2] !== 16) : C), n = ri(2, d === 1 ? 9 : 12);
+    let m = 0; if (d === 3) m = f >= 1000 ? ri(1, 19) * 50 : f === 100 ? ri(5, 95) : ri(1, f - 1);
+    const nn = d === 3 ? ri(1, 5) : n, ans = nn * f + m;
+    return { prompt: `${ctxs} <b>${nn} ${big}${m ? ` ${m} ${small}` : ''}</b>. How many <b>${small}</b> is that?`, type: 'num', unit: small, ans,
+      check: x => x === nn * f + m * f || x === nn + m ? `Remember: 1 ${big} = ${f} ${small}. Only the ${big} part gets multiplied.` : null,
+      hint: `1 ${big} = ${comma(f)} ${small}.`, explain: `${nn} × ${comma(f)} = ${comma(nn * f)} ${small}${m ? `, and ${comma(nn * f)} + ${m} = ${comma(ans)} ${small}` : ''}.` };
+  },
+  '4.M.3': d => {
+    const v = ri(0, 3);
+    if (v === 0) { const h = ri(1, 10), m1 = d === 1 ? ri(0, 6) * 5 : ri(1, 11) * 5, dur = d === 1 ? ri(2, Math.floor((55 - m1) / 5)) * 5 : d === 2 ? ri(15, 70) : ri(35, 110);
+      const end = h * 60 + m1 + dur, eh = Math.floor(end / 60), em = end % 60, show = (H, M) => `${(H - 1) % 12 + 1}:${pad2(M)}`;
+      return { prompt: `The race started at <b>${show(h, m1)}</b> and ended at <b>${show(eh, em)}</b>. How many minutes long was the race?`, type: 'num', unit: 'minutes', ans: dur,
+        hint: 'Count up from the start time to the next hour, then to the end time.', explain: eh === h ? `${em} − ${m1} = ${dur} minutes.` : `From ${show(h, m1)} to ${show(h + 1, 0)} is ${60 - m1} minutes${eh > h + 1 ? `, then ${(eh - h - 1) * 60} more minutes to ${show(eh, 0)}` : ''}, then ${em} more minutes. Total: ${dur} minutes.` }; }
+    if (v === 1) { if (d === 3) { const b = pick([250, 500, 200]), Lt = ri(1, 4) * (b === 200 ? 1 : 1), ans = Lt * 1000 / b;
+        return { prompt: `The fuel tank holds <b>${Lt} L</b>. Each fuel bottle holds <b>${b} mL</b>. How many bottles fill the tank?`, type: 'num', unit: 'bottles', ans, hint: '1 L = 1,000 mL. Change liters to milliliters first.', explain: `${Lt} L = ${comma(Lt * 1000)} mL, and ${comma(Lt * 1000)} ÷ ${b} = ${ans} bottles.` }; }
+      const b = ri(2, 9) * 50, k = ri(2, d === 1 ? 4 : 8);
+      return { prompt: `Each fuel bottle holds <b>${b} mL</b>. How many mL do <b>${k} bottles</b> hold?`, type: 'num', unit: 'mL', ans: b * k, hint: 'Each bottle holds the same amount, so multiply.', explain: `${b} × ${k} = ${comma(b * k)} mL.` }; }
+    if (v === 2) { const a = ri(21, 79) * 5, b = ri(21, 79) * 5;
+      if (d === 3) { const bill = 2000, tot = a + b; return { prompt: `You buy tires for <b>${fmt(a)}</b> and a rocket pack for <b>${fmt(b)}</b>. You pay with a <b>$20 bill</b>. How much change do you get?`, type: 'money', ans: bill - tot, hint: 'Add the prices first. Then subtract the total from $20.00.', explain: `${fmt(a)} + ${fmt(b)} = ${fmt(tot)}, and $20.00 − ${fmt(tot)} = ${fmt(bill - tot)}.` }; }
+      return { prompt: `A new spoiler costs <b>${fmt(a)}</b> and a paint job costs <b>${fmt(b)}</b>. How much do they cost together?`, type: 'money', ans: a + b, hint: 'Line up the decimal points and add.', explain: `${fmt(a)} + ${fmt(b)} = ${fmt(a + b)}.` }; }
+    const den = pick([4, 8, 10]), a = ri(2, den - 1), b = ri(1, a - 1);
+    return { prompt: `Red Rocket drove ${F(a, den)} mile. Blue Bolt drove ${F(b, den)} mile. How much farther did Red Rocket drive?`, type: 'frac', unit: 'mile', ans: { n: a - b, d: den }, hint: '"How much farther" means subtract.', explain: `${F(a, den)} − ${F(b, den)} = ${F(a - b, den)} mile.` };
+  },
+  '4.M.4': d => {
+    const v = d === 3 ? ri(0, 3) : d === 2 ? ri(0, 2) : ri(0, 1), unit = pick(['ft', 'm']), L = ri(4, d === 1 ? 9 : 15), Wd = ri(2, L - 1);
+    if (v === 0) return { prompt: `The garage floor is a rectangle. What is its <b>area</b>?`, vis: rectSVG(L, Wd, unit, d === 1), type: 'num', unit: `square ${unit}`, ans: L * Wd,
+      check: x => x === 2 * (L + Wd) ? 'That is the perimeter (the distance around). Area is the space inside: length × width.' : null, hint: 'Area = length × width.', explain: `Area = ${L} × ${Wd} = ${L * Wd} square ${unit}.` };
+    if (v === 1) return { prompt: `A fence goes all the way around the rectangle. How long is the fence (the <b>perimeter</b>)?`, vis: rectSVG(L, Wd, unit, false), type: 'num', unit, ans: 2 * (L + Wd),
+      check: x => x === L * Wd ? 'That is the area. Perimeter is the distance around: add all four sides.' : x === L + Wd ? 'That is only two sides. A rectangle has four.' : null, hint: 'Add all four sides.', explain: `${L} + ${Wd} + ${L} + ${Wd} = ${2 * (L + Wd)} ${unit}.` };
+    if (v === 2) return { prompt: `The rectangle's area is <b>${L * Wd} square ${unit}</b>. One side is <b>${Wd} ${unit}</b>. How long is the other side?`, vis: rectSVG(L, Wd, unit, false, true), type: 'num', unit, ans: L,
+      hint: `What number times ${Wd} equals ${L * Wd}?`, explain: `${Wd} × ? = ${L * Wd}. ${L * Wd} ÷ ${Wd} = ${L} ${unit}.` };
+    const a = ri(8, 14), b = ri(6, 10), c = ri(2, a - 4), e = ri(2, b - 3), area = a * b - c * e;
+    return { prompt: 'What is the <b>area</b> of this pit area? (Hint: split it into two rectangles.)', vis: lShapeSVG(a, b, c, e, unit), type: 'num', unit: `square ${unit}`, ans: area,
+      hint: 'Draw a line to split the shape into two rectangles. Find each area, then add.', explain: `Split it: ${a - c} × ${b} = ${(a - c) * b} and ${c} × ${b - e} = ${c * (b - e)}. ${(a - c) * b} + ${c * (b - e)} = ${area} square ${unit}.` };
+  },
+  '4.DA.1': d => {
+    const scale = d === 1 ? 1 : d === 2 ? 2 : 5, names = ['You', 'Red', 'Blue', 'Purple']; let vals;
+    do { vals = names.map(() => scale * ri(2, d === 1 ? 9 : 8)); } while (new Set(vals).size < 4);
+    const vis = barGraph(names, vals, scale, `Coins collected${scale > 1 ? ` (each line = ${scale} coins)` : ''}`), v = ri(0, 2);
+    let i, j; do { i = ri(0, 3); j = ri(0, 3); } while (i === j || vals[i] <= vals[j]);
+    if (v === 0) return { prompt: `How many more coins did <b>${names[i]}</b> collect than <b>${names[j]}</b>?`, vis, type: 'num', ans: vals[i] - vals[j], hint: `Read each bar${scale > 1 ? `. Each grid line counts by ${scale}` : ''}. Then subtract.`, explain: `${names[i]}: ${vals[i]}, ${names[j]}: ${vals[j]}. ${vals[i]} − ${vals[j]} = ${vals[i] - vals[j]}.` };
+    if (v === 1) return { prompt: 'How many coins did all four racers collect altogether?', vis, type: 'num', ans: vals.reduce((a, b) => a + b), hint: 'Read every bar, then add.', explain: `${vals.join(' + ')} = ${vals.reduce((a, b) => a + b)}.` };
+    return { prompt: `How many coins did <b>${names[i]}</b> collect?`, vis, type: 'num', ans: vals[i], hint: scale > 1 ? `Each grid line counts by ${scale}.` : 'Follow the top of the bar to the number on the side.', explain: `The bar reaches ${vals[i]}.` };
+  },
+  '4.DA.2': d => {
+    const den = d === 1 ? 4 : 8, lo = d === 3 ? den : 1, hi = d === 3 ? 2 * den : den, counts = {}; let data;
+    do { data = [...Array(ri(8, 11))].map(() => ri(lo, hi)); } while (new Set(data).size < 3);
+    data.forEach(u => counts[u] = (counts[u] || 0) + 1);
+    const vis = linePlot(counts, den, lo, hi, 'Jump length (inches)'), v = d === 1 ? ri(0, 1) : ri(0, 2), mx = Math.max(...data), mn = Math.min(...data);
+    if (v === 0) { const u = pick(Object.keys(counts).map(Number)); return { prompt: `Each X is one truck's jump. How many trucks jumped exactly <b>${mixedHTML(u, den)} inch${u > den ? 'es' : ''}</b>?`, vis, type: 'num', ans: counts[u], hint: 'Find that number on the line, then count the Xs above it.', explain: `There ${counts[u] === 1 ? 'is' : 'are'} ${counts[u]} X${counts[u] === 1 ? '' : 's'} above ${mixedHTML(u, den)}.` }; }
+    if (v === 1) return { prompt: 'What is the difference between the <b>longest</b> jump and the <b>shortest</b> jump?', vis, type: 'frac', unit: 'inch', ans: { n: mx - mn, d: den }, hint: 'Find the X farthest right and the X farthest left. Subtract.', explain: `${mixedHTML(mx, den)} − ${mixedHTML(mn, den)} = ${mixedHTML(mx - mn, den)} inch.` };
+    const ks = Object.keys(counts).map(Number).filter(u => counts[u] >= 2), u = ks.length ? pick(ks) : mx, c = counts[u];
+    return { prompt: `What is the total length of all the jumps that were <b>${mixedHTML(u, den)} inch${u > den ? 'es' : ''}</b> long?`, vis, type: 'frac', unit: 'inches', ans: { n: u * c, d: den }, hint: 'Count the Xs at that spot, then add that length that many times.', explain: `${c} jumps × ${mixedHTML(u, den)} = ${mixedHTML(u * c, den)} inches.` };
+  }
+};
+function makeQ(std, d) { const q = GEN[std](clamp(d, 1, 3)); q.std = std; return q; }
+
+/* ---------- challenge UI ---------- */
+function ansHTML(q) {
+  switch (q.type) {
+    case 'choice': return q.ans;
+    case 'num': return comma(q.ans) + (q.unit ? ' ' + q.unit : '');
+    case 'dec': return q.ans.toFixed(2).replace(/0$/, m => (Math.round(q.ans * 100) % 10 === 0 ? '' : m));
+    case 'money': return fmt(q.ans);
+    case 'qr': return `${comma(q.ans.q)} ${q.labels[0]}, ${q.ans.r} ${q.labels[1]}`;
+    case 'frac': return (q.form === 'improper' ? F(q.ans.n, q.ans.d) : mixedHTML(q.ans.n, q.ans.d)) + (q.unit ? ' ' + q.unit : '');
+  }
+}
+function grade(q, idx, boxes) {
+  const val = id => { const b = boxes.find(x => x.id === id); return b ? b.value.trim() : ''; };
+  switch (q.type) {
+    case 'choice': return { ok: q.choices[idx] === q.ans };
+    case 'num': { const s = val('fa').replace(/,/g, ''); if (!/^\d+$/.test(s)) return { invalid: 'Type a whole number.' }; const v = +s; return { ok: v === q.ans, msg: q.check ? q.check(v) : null }; }
+    case 'dec': { const s = val('fa'); if (!/^\d*\.?\d+$/.test(s) && !/^\d+\.$/.test(s)) return { invalid: 'Type a decimal, like 0.75.' }; const v = parseFloat(s); return { ok: Math.round(v * 100) === Math.round(q.ans * 100), msg: q.check ? q.check(v) : null }; }
+    case 'money': { const v = parseMoney(val('fa')); if (v == null) return { invalid: 'Type an amount like 4.75.' }; return { ok: v === q.ans }; }
+    case 'qr': { const a = val('fq'), b = val('fr'); if (!/^\d+$/.test(a) || !/^\d+$/.test(b)) return { invalid: 'Fill in both boxes. Type 0 if nothing is left over.' }; return { ok: +a === q.ans.q && +b === q.ans.r, msg: +b >= q.divisor ? `The leftover must be smaller than ${q.divisor}. Could you make one more?` : null }; }
+    case 'frac': {
+      const w = val('fw'), n = val('fn'), dd = val('fd');
+      if ([w, n, dd].some(x => x && !/^\d+$/.test(x))) return { invalid: 'Use only numbers in the boxes.' };
+      if (!w && !n && !dd) return { invalid: 'Type your answer in the boxes.' };
+      if (!!n !== !!dd) return { invalid: 'A fraction needs a top number and a bottom number.' };
+      if (dd && +dd === 0) return { invalid: 'The bottom number cannot be 0.' };
+      const Wv = +(w || 0), N = +(n || 0), D = +(dd || 1), ok = (Wv * D + N) * q.ans.d === q.ans.n * D;
+      if (ok && q.form === 'mixed' && (N >= D || !Wv)) return { invalid: 'That is equal, but write it as a mixed number: a whole number plus a fraction less than 1.' };
+      if (ok && q.form === 'improper' && Wv) return { invalid: 'That is equal, but write it as an improper fraction with no whole number.' };
+      return { ok, msg: !ok && N && D === q.ans.d * 2 ? 'Check the denominator. When you add fractions with the same denominator, the denominator stays the same.' : null };
+    }
+  }
+}
+function mountChallenge(el, q, onDone) {
+  let tries = 0, done = false; window.__lastQ = q;
+  const im = hasTouch ? 'inputmode="none"' : (q.type === 'dec' || q.type === 'money' ? 'inputmode="decimal"' : 'inputmode="numeric"');
+  const box = (id, label, cls = '') => `<input id="${id}" class="box ${cls}" type="text" ${im} autocomplete="off" aria-label="${label}">`;
+  let field = '';
+  if (q.type === 'choice') field = `<div class="choices">${q.choices.map((c, i) => `<button class="btn alt ch" type="button" data-i="${i}">${c}</button>`).join('')}</div>`;
+  else if (q.type === 'frac') field = `<div class="fin">${box('fw', 'Whole number, leave blank if none', 'sm')}<div class="fstack">${box('fn', 'Numerator (top)', 'sm')}<span class="fbar"></span>${box('fd', 'Denominator (bottom)', 'sm')}</div>${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div><p class="muted" style="font-size:19px">Tap a box to fill it. Leave the left box empty if there is no whole number.</p>`;
+  else if (q.type === 'qr') field = `<div class="in">${box('fq', q.labels[0])}<span class="unit">${q.labels[0]}</span>${box('fr', q.labels[1], 'sm')}<span class="unit">${q.labels[1]}</span></div>`;
+  else field = `<div class="in">${q.type === 'money' ? '<b>$</b>' : ''}${box('fa', 'Your answer', 'wide')}${q.unit ? `<span class="unit">${q.unit}</span>` : ''}</div>`;
+  const extra = q.type === 'dec' || q.type === 'money' ? '.' : (q.type === 'frac' || q.type === 'qr') ? '→' : '';
+  const keys = ['7', '8', '9', '⌫', '4', '5', '6', extra, '1', '2', '3', '0'];
+  el.innerHTML = `<div class="q" role="group" aria-label="Math challenge">
+    <div class="row" style="justify-content:space-between"><div class="eyebrow">${q.tag || 'Challenge'}</div><span class="chip">${q.std} · ${STD[q.std]}</span></div>
+    <div class="q-prompt">${q.prompt}</div>
+    ${q.vis ? `<div class="visw">${q.vis}</div>` : ''}
+    <div class="answer">${field}
+      ${q.type !== 'choice' ? `<div class="keypad">${keys.map(k => k ? `<button class="key" data-k="${k}" type="button"${k === '→' ? ' aria-label="Next box"' : ''}>${k}</button>` : '<span></span>').join('')}<button class="key ok" data-k="ok" type="button">CHECK</button></div>` : ''}
+    </div>
+    <div class="fb" aria-live="polite"></div>
+    <div class="row nextrow"></div></div>`;
+  const fb = el.querySelector('.fb'), nextrow = el.querySelector('.nextrow'), boxes = [...el.querySelectorAll('input.box')];
+  const first0 = q.type === 'frac' && q.form !== 'mixed' ? boxes[1] : boxes[0];
+  let active = first0;
+  const setActive = b => { active = b; boxes.forEach(x => x.classList.toggle('act', x === b)); };
+  boxes.forEach(b => { b.addEventListener('focus', () => setActive(b)); b.addEventListener('pointerdown', () => setActive(b)); b.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); check(); } }); });
+  if (active) setActive(active);
+  el.querySelectorAll('.key').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; if (k === 'ok') return check();
+    if (!active) return;
+    if (k === '→') return setActive(boxes[(boxes.indexOf(active) + 1) % boxes.length]);
+    if (k === '⌫') active.value = active.value.slice(0, -1); else if (active.value.length < 9) active.value += k;
+  });
+  el.querySelectorAll('.ch').forEach(b => b.onclick = () => check(+b.dataset.i));
+  const finish = first => {
+    done = true; if (!q.sample) recordStd(q.std, first);
+    el.querySelectorAll('.key,.ch').forEach(b => b.disabled = true); boxes.forEach(b => b.disabled = true);
+    nextrow.innerHTML = '<button class="btn" type="button">Next</button>';
+    const nb = nextrow.querySelector('button'); nb.onclick = () => onDone(first); setTimeout(() => nb.focus({ preventScroll: false }), 30);
+  };
+  function check(ci) {
+    if (done) return;
+    const r = grade(q, ci, boxes);
+    if (r.invalid) { fb.className = 'fb tip'; fb.innerHTML = r.invalid; return; }
+    const chBtn = ci != null ? el.querySelector(`.ch[data-i="${ci}"]`) : null;
+    if (r.ok) {
+      fb.className = 'fb good'; fb.innerHTML = `Correct! ${q.explain || ''}`; if (chBtn) chBtn.classList.add('right');
+      beep(660, 0.12, 'square', 0.05); setTimeout(() => beep(990, 0.18, 'square', 0.05), 120); finish(tries === 0); return;
+    }
+    tries++; beep(160, 0.2, 'square', 0.05);
+    if (chBtn) { chBtn.classList.add('wrong'); chBtn.disabled = true; }
+    if (tries === 1) {
+      fb.className = 'fb bad'; fb.innerHTML = `${r.msg ? r.msg + ' ' : 'Not quite. '}<span class="hint">Hint: ${q.hint || 'Try again.'}</span>`;
+      boxes.forEach(b => b.value = ''); if (first0) setActive(first0);
+    } else {
+      fb.className = 'fb tip'; fb.innerHTML = `The answer is <b>${ansHTML(q)}</b>. ${q.explain || ''}`;
+      if (q.type === 'choice') el.querySelectorAll('.ch').forEach(b => { if (q.choices[+b.dataset.i] === q.ans) b.classList.add('right'); });
+      finish(false);
+    }
+  }
+  if (!hasTouch && active) setTimeout(() => active.focus(), 50);
+}
+function runChallenges(el, n, diff, cb, opts = {}) {
+  if (n <= 0) return cb(0);
+  let i = 0, score = 0; const used = [];
+  el.innerHTML = `<div class="card"><h3>${opts.title || 'Pit Crew Challenge'}</h3><p class="muted">${opts.sub || 'Get it right on the first try to earn a 25¢ bonus.'}</p><div class="pcq"></div><div class="receipt pclog"></div></div>`;
+  const next = () => {
+    if (i >= n) { el.querySelector('.pcq').innerHTML = ''; return cb(score); }
+    const std = opts.stds && opts.stds[i] ? opts.stds[i] : pickStd(used, activePool()); used.push(std);
+    const q = makeQ(std, diff); q.tag = `${opts.label || 'Challenge'} ${i + 1} of ${n}`;
+    mountChallenge(el.querySelector('.pcq'), q, first => {
+      if (first) { score++; if (opts.bonus !== false) { profile.wallet += 25; profile.stats.earned += 25; } }
+      el.querySelector('.pclog').insertAdjacentHTML('beforeend', `<span style="color:${first ? 'var(--green)' : 'var(--muted)'}">${first ? '✓' : '·'} ${std} ${STD[std]}${first && opts.bonus !== false ? '  +$0.25' : ''}</span>`);
+      i++; next();
+    });
+  };
+  next();
+}
+function standardsTable(by) {
+  const rows = STRANDS.map(([k, name]) => {
+    const codes = ALL_STD.filter(c => strandOf(c) === k);
+    return `<tr><th colspan="3" style="text-align:left">${name}</th></tr>` + codes.map(c => { const r = by[c]; return `<tr><td>${c}</td><td style="font-family:var(--body);text-align:left">${STD[c]}</td><td>${r ? `${r.first}/${r.q}` : '–'}</td></tr>`; }).join('');
+  }).join('');
+  return `<div style="overflow-x:auto;max-width:100%"><table class="tbl stdtbl"><tr><th>Standard</th><th>Skill</th><th>1st try</th></tr>${rows}</table></div>`;
+}
+
+/* ---------- student skill picker ---------- */
+const ic = inner => `<svg viewBox="0 0 48 48" shape-rendering="crispEdges" aria-hidden="true"><rect width="48" height="48" fill="#000"/>${inner}</svg>`;
+const SKILL_GROUPS = [
+  { id: 'big', name: 'Big Numbers', can: 'I can read, write, and round numbers all the way up to 1,000,000.', ex: () => 'Round 47,382 to the nearest thousand.', stds: ['4.NS.1', '4.NS.7'],
+    icon: ic('<text x="24" y="31" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="15" fill="#f8b800">1M</text>') },
+  { id: 'fracsense', name: 'Fraction Sense', can: 'I can find fractions that are equal, compare fractions, and use mixed numbers.', ex: () => `${F(2, 3)} = ${F('?', 6)}`, stds: ['4.NS.2', '4.NS.3', '4.NS.4'],
+    icon: ic([0, 1, 2, 3].map(i => `<rect x="${4 + i * 10}" y="16" width="9" height="16" fill="${i < 3 ? '#f8b800' : '#24188c'}"/>`).join('')) },
+  { id: 'decimals', name: 'Decimals & Money', can: 'I can use tenths and hundredths, compare decimals, and solve money and time problems.', ex: () => 'Which is bigger: 0.5 or 0.45?', stds: ['4.NS.5', '4.NS.6', '4.M.3'],
+    icon: ic('<circle cx="24" cy="24" r="17" fill="#f8b800"/><circle cx="24" cy="24" r="12" fill="#ac7c00"/><text x="24" y="29" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="10" fill="#fcfcfc">.50</text>') },
+  { id: 'multdiv', name: 'Multiply & Divide', can: 'I can multiply big numbers, divide with leftovers, and find factors and multiples.', ex: () => '238 × 6 = ?', stds: ['4.CA.1', '4.CA.2', '4.CA.3', '4.CA.4', '4.CA.5'],
+    icon: ic('<text x="24" y="33" text-anchor="middle" font-family="Press Start 2P,monospace" font-size="20" fill="#f83800">×÷</text>') },
+  { id: 'fracmath', name: 'Fraction Math', can: 'I can add and subtract fractions and mixed numbers.', ex: () => `${F(3, 8)} + ${F(2, 8)} = ?`, stds: ['4.CA.6', '4.CA.7', '4.CA.8'],
+    icon: ic('<rect x="4" y="10" width="18" height="10" fill="#f8b800"/><rect x="26" y="10" width="18" height="10" fill="#58d854"/><rect x="21" y="26" width="6" height="16" fill="#fcfcfc"/><rect x="16" y="31" width="16" height="6" fill="#fcfcfc"/>') },
+  { id: 'patterns', name: 'Patterns', can: 'I can follow a rule to keep a number pattern going.', ex: () => 'Rule: add 6. 4, 10, 16, ?', stds: ['4.CA.9'],
+    icon: ic([0, 1, 2, 3].map(i => `<rect x="${5 + i * 10}" y="${36 - i * 9}" width="8" height="${8 + i * 9}" fill="#3cbcfc"/>`).join('')) },
+  { id: 'shapes', name: 'Shapes & Symmetry', can: 'I can name shapes, sort triangles, and find lines of symmetry.', ex: () => 'How many lines of symmetry does a square have?', stds: ['4.G.1', '4.G.2', '4.G.3'],
+    icon: ic('<polygon points="4,40 15,10 26,40" fill="#f878f8"/><rect x="28" y="20" width="16" height="20" fill="#3cbcfc"/>') },
+  { id: 'measure', name: 'Measuring', can: 'I can measure with a ruler, change units (like meters to centimeters), and find area and perimeter.', ex: () => '3 m = ? cm', stds: ['4.M.1', '4.M.2', '4.M.4'],
+    icon: ic('<rect x="3" y="16" width="42" height="16" fill="#f8d878"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<rect x="${6 + i * 4.5}" y="16" width="2" height="${i % 2 ? 5 : 9}" fill="#000"/>`).join('')) },
+  { id: 'graphs', name: 'Graphs & Data', can: 'I can read bar graphs and line plots to answer questions.', ex: () => 'How many more coins did Red get than Blue?', stds: ['4.DA.1', '4.DA.2'],
+    icon: ic('<rect x="6" y="26" width="8" height="16" fill="#f8b800"/><rect x="18" y="12" width="8" height="30" fill="#f83800"/><rect x="30" y="20" width="8" height="22" fill="#3cbcfc"/><rect x="4" y="42" width="40" height="2" fill="#fcfcfc"/>') }
+];
+let skillPicks = store.get('ccr_picks', null);
+function activePool() {
+  if (!skillPicks || !skillPicks.length) return enabledStd;
+  const pool = SKILL_GROUPS.filter(g => skillPicks.includes(g.id)).flatMap(g => g.stds).filter(c => enabledStd.includes(c));
+  return pool.length ? pool : enabledStd;
+}
+const picksLabel = () => !skillPicks || !skillPicks.length || skillPicks.length >= SKILL_GROUPS.length ? 'A mix of everything' : SKILL_GROUPS.filter(g => skillPicks.includes(g.id)).map(g => g.name).join(', ');
+function chooseSkills(onDone, opts = {}) {
+  state = 'menu';
+  const groups = SKILL_GROUPS.map(g => ({ ...g, stds: g.stds.filter(c => enabledStd.includes(c)) })).filter(g => g.stds.length);
+  const picked = new Set((skillPicks || []).filter(id => groups.some(g => g.id === id)));
+  showUI(`<div class="panel">
+    <div class="eyebrow">${opts.fromShop ? 'Pit Shop · change your skills' : 'Step 1 of 2 · before the qualifier'}</div>
+    <h2>Pick Your Skills</h2>
+    <p>After every race, your Pit Crew asks you math questions. <b style="color:var(--yellow)">You choose what kind of math!</b> Tap a card to pick it. Tap it again to un-pick it.</p>
+    <div class="card" style="gap:6px"><p><b style="color:var(--yellow)">Not sure what to pick?</b></p>
+      <ul style="margin:0;padding-left:22px;line-height:1.25">
+        <li>Read the "I can" sentence. Pick something you want to get better at.</li>
+        <li>Tap <b>Try one</b> to see a sample question. Samples don't count.</li>
+        <li>Your teacher might tell you which ones to pick.</li>
+        <li>Still not sure? Tap <b>Surprise me</b> to get a mix of everything.</li>
+      </ul></div>
+    <div class="skills">${groups.map(g => `<div class="skill" data-g="${g.id}">
+      <button class="spick" type="button" data-g="${g.id}" aria-pressed="false">${g.icon}<span class="sname">${g.name}<span class="scheck" hidden>✓ PICKED</span></span><span class="scan">${g.can}</span><span class="sex">Like this: ${g.ex()}</span></button>
+      <div class="row sfoot"><span class="scodes">${g.stds.join(' · ')}</span><button class="btn alt try" type="button" data-g="${g.id}">Try one</button></div></div>`).join('')}</div>
+    <div id="trybox"></div>
+    <div class="pickbar"><div class="row"><button class="btn alt" id="sall" type="button">Surprise me</button><button class="btn alt" id="snone" type="button">Clear</button><span id="scount" aria-live="polite"></span></div>
+      <div class="row">${opts.fromShop ? '' : '<button class="btn alt" id="sback" type="button">Back</button>'}<button class="btn" id="sgo" type="button">${opts.fromShop ? 'Save my skills' : "Let's race!"}</button></div></div>
+  </div>`);
+  const sync = () => {
+    ui.querySelectorAll('.skill').forEach(el => { const on = picked.has(el.dataset.g); el.classList.toggle('on', on); el.querySelector('.spick').setAttribute('aria-pressed', on); el.querySelector('.scheck').hidden = !on; });
+    const n = picked.size; $('#scount').textContent = n === 0 ? 'Pick at least 1 skill.' : n === groups.length ? 'You picked everything!' : `You picked ${n} skill${n > 1 ? 's' : ''}.`;
+    $('#sgo').disabled = n === 0;
+  };
+  ui.querySelectorAll('.spick').forEach(b => b.onclick = () => { const id = b.dataset.g; picked.has(id) ? picked.delete(id) : picked.add(id); beep(picked.has(id) ? 880 : 440, 0.08, 'square', 0.04); sync(); });
+  ui.querySelectorAll('.try').forEach(b => b.onclick = () => {
+    const g = groups.find(x => x.id === b.dataset.g), box = $('#trybox');
+    box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3>Sample: ${g.name}</h3><button class="btn alt try" id="tclose" type="button">Close sample</button></div><p class="muted">Just looking! This one doesn't count.</p><div id="tq"></div></div>`;
+    const q = makeQ(pick(g.stds), 1); q.tag = 'Sample question'; q.sample = true;
+    mountChallenge($('#tq'), q, () => { box.innerHTML = `<p class="fb good">Nice! If you liked that, tap the ${g.name} card to pick it.</p>`; });
+    $('#tclose').onclick = () => { box.innerHTML = ''; b.focus(); };
+    box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#sall').onclick = () => { groups.forEach(g => picked.add(g.id)); sync(); };
+  $('#snone').onclick = () => { picked.clear(); sync(); };
+  if ($('#sback')) $('#sback').onclick = titleScreen;
+  $('#sgo').onclick = () => { skillPicks = [...picked]; store.set('ccr_picks', skillPicks); onDone(); };
+  sync();
+}
+
+/* ---------- practice garage ---------- */
+function practiceScreen() {
+  state = 'menu'; practiceStats = practiceStats || { q: 0, first: 0, byStd: {} };
+  let diff = store.get('ccr_pdiff', 1);
+  const render = () => {
+    showUI(`<div class="panel"><div class="eyebrow">Practice Garage</div><h2>Pick a skill to practice</h2>
+      <p>Every Indiana Grade 4 math standard is here. Pick a level, then a skill. Questions keep coming until you go back.</p>
+      <div class="row" role="radiogroup" aria-label="Level">${[1, 2, 3].map(d => `<button class="btn ${d === diff ? '' : 'alt'} dsel" data-d="${d}" role="radio" aria-checked="${d === diff}">${DIVISIONS[d].short}</button>`).join('')}</div>
+      ${STRANDS.map(([k, name]) => `<h3>${name}</h3><div class="grid levels">${ALL_STD.filter(c => strandOf(c) === k).map(c => { const r = practiceStats.byStd[c]; return `<button class="lvl pstd" data-c="${c}"><b>${c}</b><span>${STD[c]}</span><small class="muted">${r ? `${r.first} of ${r.q} on 1st try` : 'Not tried yet'}</small></button>`; }).join('')}</div>`).join('')}
+      <div class="row"><button class="btn alt" id="pback">Back to title</button></div></div>`);
+    ui.querySelectorAll('.dsel').forEach(b => b.onclick = () => { diff = +b.dataset.d; store.set('ccr_pdiff', diff); render(); });
+    ui.querySelectorAll('.pstd').forEach(b => b.onclick = () => practiceLoop(b.dataset.c, diff));
+    $('#pback').onclick = () => { practiceStats = null; titleScreen(); };
+  };
+  render();
+  function practiceLoop(std, d) {
+    let n = 0, right = 0;
+    showUI(`<div class="panel"><div class="eyebrow">Practice Garage · ${DIVISIONS[d].short} level</div><h2>${std} ${STD[std]}</h2>
+      <p class="muted" id="pscore">Ready!</p><div id="pq"></div><div class="row"><button class="btn alt" id="pdone">Pick another skill</button></div></div>`);
+    $('#pdone').onclick = render;
+    const go = () => { const q = makeQ(std, d); q.tag = `Question ${n + 1}`; mountChallenge($('#pq'), q, first => { n++; if (first) right++; $('#pscore').textContent = `${right} of ${n} right on the first try`; go(); }); };
+    go();
+  }
+}
+
+/* ============================== screens ============================== */
+function showUI(html) { ui.innerHTML = html; ui.hidden = false; ui.scrollTop = 0; setTouch(false); }
+function hideUI() { ui.hidden = true; ui.innerHTML = ''; }
+
+function titleScreen() {
+  state = 'title'; cars = []; T = buildTrack(Math.floor(Math.random() * 10)); race = null;
+  const maxL = unlockAll ? 9 : best;
+  showUI(`<div class="panel">
+    <div class="eyebrow">Grade 4 money math · RC truck racing</div>
+    <h1>COIN CUP<br>RACERS</h1>
+    <p>Race remote-control trucks on 10 tracks. Grab coins, finish in the top 3 to win prize money, then budget your cash in the Pit Shop for better tires, motors, and batteries.</p>
+    <div class="row"><button class="btn" id="go">Start season</button><button class="btn alt" id="prac">Practice Garage</button>${best > 0 || unlockAll ? `<button class="btn alt" id="cont">Continue at Race ${maxL + 1}</button>` : ''}</div>
+    <p class="muted">Every season starts with a qualifying race. How you finish, and how many Pit Crew questions you get right, decides whether you start in the Rookie, Pro, or Champion Cup.</p>
+    <h3>Tracks</h3>
+    <div class="grid levels">${LEVELS.map((l, i) => `<button class="lvl" data-l="${i}" ${i > maxL ? 'disabled' : ''}><b>Race ${i + 1}</b><span>${l.name}</span><small class="muted">${THEMES[l.theme].label} · ${DIVISIONS[l.tier].short}${i > maxL ? ' · locked' : ''}</small></button>`).join('')}</div>
+    <div class="card"><h3>How to drive</h3>
+      <p><b>Keyboard:</b> <span class="kbd">↑</span> or <span class="kbd">W</span> gas · <span class="kbd">↓</span> or <span class="kbd">S</span> brake · <span class="kbd">←</span> <span class="kbd">→</span> turn · <span class="kbd">Space</span> rocket · <span class="kbd">P</span> pause.</p>
+      <p><b>iPad and touch screens:</b> slide your left thumb on the steering pad. Use your right thumb for BRAKE and ROCKET. The gas is automatic; turn it off with the Auto-gas button to get a GAS button.</p>
+      <p class="muted">Drive over coins to collect them. Blue puddles slow you down, black oil makes you spin, and yellow arrows give a speed boost. Red crates give 2 rockets.</p></div>
+    <details><summary>For teachers</summary>
+      <ul>
+        <li><b>Standards:</b> all 25 Indiana Academic Standards for Grade 4 Mathematics: Number Sense (4.NS.1–7), Computation &amp; Algebraic Thinking (4.CA.1–9), Geometry (4.G.1–3), Measurement (4.M.1–4), and Data Analysis (4.DA.1–2).</li>
+        <li><b>Pick Your Skills:</b> after Start, students choose from 9 kid-friendly skill groups (for example "Fraction Sense" or "Shapes &amp; Symmetry"). Each card has an "I can" statement, an example, the standard codes, and an unscored "Try one" sample. Pit Crew and qualifier questions come only from the picked groups, limited to the standards you allow below. Students can change picks in the Pit Shop.</li>
+        <li><b>Qualifier:</b> the season opens with a 2-lap race and 3 questions from the student's picked skills. 1st place + 3 of 3 correct → Champion Cup (Race 7). 1st or 2nd + at least 2 correct → Pro Cup (Race 4). Otherwise → Rookie Cup (Race 1).</li>
+        <li><b>Pit Crew Challenges</b> follow every race. The game picks the standard the student has seen least, so a season cycles through all of them. Each first-try correct answer earns a 25¢ bonus. Rookie, Pro, and Champion races use easier to harder numbers.</li>
+        <li><b>Money math</b> (4.M.3, 4.NS.5) stays in the Pit Shop and on payday: budgeting, making change, shopping carts, and repair bills.</li>
+        <li><b>Practice Garage</b> lets students drill any single standard at any level, with no racing.</li>
+        <li>Wrong answers get a hint first, then the worked answer. The season summary breaks down first-try results by standard.</li>
+      </ul>
+      <h3>Pit Crew Challenge settings</h3>
+      <label class="row">Questions after each race <select id="pccn">${[0, 1, 2, 3].map(n => `<option value="${n}" ${n === pccN ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+      ${STRANDS.map(([k, name]) => `<fieldset><legend>${name}</legend><div class="cklist">${ALL_STD.filter(c => strandOf(c) === k).map(c => `<label><input type="checkbox" class="stdck" value="${c}" ${enabledStd.includes(c) ? 'checked' : ''}> ${c} ${STD[c]}</label>`).join('')}</div></fieldset>`).join('')}
+      <div class="row"><button class="btn alt" id="stdall" type="button">Select all</button><button class="btn alt" id="stdnone" type="button">Clear all</button></div>
+      <label class="row" style="margin-top:10px"><input type="checkbox" id="unl" ${unlockAll ? 'checked' : ''}> Unlock all 10 tracks on this device</label>
+    </details>
+  </div>`);
+  $('#go').onclick = () => { audioInit(); chooseSkills(qualifierIntro); };
+  $('#prac').onclick = () => practiceScreen();
+  $('#pccn').onchange = e => { pccN = +e.target.value; store.set('ccr_pcc', pccN); };
+  const saveStd = () => { enabledStd = [...ui.querySelectorAll('.stdck')].filter(x => x.checked).map(x => x.value); if (!enabledStd.length) enabledStd = ALL_STD.slice(); store.set('ccr_stds', enabledStd); };
+  ui.querySelectorAll('.stdck').forEach(x => x.onchange = saveStd);
+  $('#stdall').onclick = () => { ui.querySelectorAll('.stdck').forEach(x => x.checked = true); saveStd(); };
+  $('#stdnone').onclick = () => { ui.querySelectorAll('.stdck').forEach(x => x.checked = false); enabledStd = []; store.set('ccr_stds', ALL_STD); };
+  if ($('#cont')) $('#cont').onclick = () => { audioInit(); chooseSkills(() => { profile = newProfile(maxL); shopScreen(); }); };
+  ui.querySelectorAll('.lvl').forEach(b => b.onclick = () => { audioInit(); const L = +b.dataset.l; chooseSkills(() => { profile = newProfile(L); shopScreen(); }); });
+  $('#unl').onchange = e => { unlockAll = e.target.checked; store.set('ccr_unlockAll', unlockAll); titleScreen(); };
+}
+
+function shopScreen(msg) {
+  state = 'menu'; cars = [];
+  const L = profile.level, lv = LEVELS[L], fee = FEE(L), tier = lv.tier, cartMode = tier >= 3;
+  if (!T || T.L !== L) T = buildTrack(L);
+  let budgetDone = false, receipt = [], cart = new Set();
+  const priceOf = id => { const it = SHOP.find(s => s.id === id); return id === 'ammo' ? it.price : it.prices[profile.up[id]]; };
+  const cartTotal = () => [...cart].reduce((s, id) => s + priceOf(id), 0);
+  const render = () => {
+    const w = profile.wallet, spend = w - fee;
+    ui.querySelector('#bud').innerHTML = `
+      <div class="stat"><small>Wallet</small><b class="money">${fmt(w)}</b></div>
+      <div class="stat"><small>Save for entry fee</small><b>${fmt(fee)}</b></div>
+      <div class="stat"><small>Spending money</small><b style="color:var(--yellow)">${budgetDone ? fmt(spend) : '?'}</b></div>
+      <div class="stat"><small>Rockets · Spare trucks</small><b>${profile.ammo} · ${profile.lives}</b></div>`;
+    ui.querySelector('#items').innerHTML = SHOP.map(it => {
+      const lvl = it.id === 'ammo' ? null : profile.up[it.id];
+      const maxed = it.id === 'ammo' ? profile.ammo >= 9 : lvl >= 4;
+      const price = maxed ? 0 : priceOf(it.id), inCart = cart.has(it.id);
+      const label = cartMode ? (inCart ? 'Remove' : 'Add to cart') : 'Buy';
+      return `<div class="card item">${ICONS[it.icon]}<h3>${it.name}</h3><p class="muted" style="font-size:19px">${it.desc}</p>
+        ${lvl == null ? `<p style="font-size:19px">You have ${profile.ammo} of 9</p>` : `<div class="pips" aria-label="Level ${lvl} of 4">${[0, 1, 2, 3].map(i => `<span class="pip ${i < lvl ? 'on' : ''}"></span>`).join('')}</div>`}
+        <div class="price">${maxed ? 'MAXED' : fmt(price)}</div>
+        <button class="btn ${inCart ? 'alt' : 'green'} buy" data-id="${it.id}" ${!budgetDone || maxed ? 'disabled' : ''}>${label}</button></div>`;
+    }).join('');
+    ui.querySelectorAll('.buy').forEach(b => b.onclick = () => cartMode ? toggleCart(b.dataset.id) : buy(b.dataset.id));
+    if (cartMode) {
+      ui.querySelector('#cart').innerHTML = `<div class="card"><h3>Shopping cart</h3>${cart.size ? [...cart].map(id => `<div class="receipt"><span>${SHOP.find(s => s.id === id).name.padEnd(14, ' ')} ${fmt(priceOf(id))}</span></div>`).join('') : '<p class="muted">Add upgrades to your cart, then check out. You will add up the prices first.</p>'}
+        <div class="row"><button class="btn green" id="checkout" ${cart.size && budgetDone ? '' : 'disabled'}>Check out</button></div></div>`;
+      const co = ui.querySelector('#checkout'); if (co) co.onclick = checkout;
+    }
+    ui.querySelector('#rc').innerHTML = receipt.length ? receipt.map(r => `<span>${r}</span>`).join('') : '';
+  };
+  const qbox = () => ui.querySelector('#qbox');
+  const overBudget = (what, price) => {
+    const spend = Math.max(0, profile.wallet - fee);
+    qbox().innerHTML = `<div class="q"><div class="eyebrow">Over budget</div><p class="q-prompt">${what} costs <span class="money">${fmt(price)}</span>, but you can only spend <span style="color:var(--yellow)">${fmt(spend)}</span>. ${fmt(price)} is more than ${fmt(spend)}, and you need to keep ${fmt(fee)} for the entry fee. ${cartMode ? 'Take something out of your cart.' : 'Win more races to save up!'}</p></div>`;
+    beep(160, 0.2);
+  };
+  const apply = (id, price) => {
+    const it = SHOP.find(s => s.id === id);
+    profile.stats.spent += price;
+    if (id === 'ammo') profile.ammo = Math.min(9, profile.ammo + 3); else profile.up[id]++;
+    receipt.push(`${it.name.padEnd(14, ' ')} −${fmt(price)}`);
+  };
+  const buy = id => {
+    const it = SHOP.find(s => s.id === id), price = priceOf(id);
+    if (price > profile.wallet - fee) return overBudget(it.name, price);
+    ui.querySelectorAll('.buy').forEach(b => b.disabled = true);
+    const bill = [100, 500, 1000, 2000].find(b => b > price);
+    const done = () => { qbox().innerHTML = `<p class="fb good">Bought ${it.name}! You have ${fmt(profile.wallet)} left. Spending money now: ${fmt(profile.wallet - fee)}.</p>`; render(); };
+    if (tier >= 2 && bill && bill <= profile.wallet) {
+      mountQuestion(qbox(), { tag: 'Making change', prompt: `${it.name} costs <span class="money">${fmt(price)}</span>. You pay the cashier with a <span class="money">${fmt(bill).replace('.00', '')} bill</span>. How much change should you get back?`, op: '-', a: bill, b: price, la: 'you pay', lb: 'price', lc: 'change' }, () => {
+        const before = profile.wallet; profile.wallet -= price; apply(id, price); done();
+        qbox().insertAdjacentHTML('beforeend', `<p class="muted">Wallet: ${fmt(before)} − ${fmt(price)} = ${fmt(profile.wallet)}</p>`);
+      });
+    } else {
+      mountQuestion(qbox(), { tag: 'Cash register', prompt: `You have <span class="money">${fmt(profile.wallet)}</span>. ${it.name} costs <span class="money">${fmt(price)}</span>. How much money will you have left?`, op: '-', a: profile.wallet, b: price, la: 'wallet', lb: it.name.toLowerCase(), lc: 'left' }, left => {
+        profile.wallet = left; apply(id, price); done();
+      });
+    }
+  };
+  const toggleCart = id => { if (cart.has(id)) cart.delete(id); else cart.add(id); qbox().innerHTML = ''; render(); };
+  const checkout = () => {
+    const ids = [...cart], total = cartTotal();
+    ui.querySelectorAll('.buy').forEach(b => b.disabled = true); ui.querySelector('#checkout').disabled = true;
+    const pay = () => {
+      if (total > profile.wallet - fee) { overBudget('Your cart', total); render(); return; }
+      mountQuestion(qbox(), { tag: 'Checkout · pay', prompt: `Your cart costs <span class="money">${fmt(total)}</span> and you have <span class="money">${fmt(profile.wallet)}</span>. How much money will you have left?`, op: '-', a: profile.wallet, b: total, la: 'wallet', lb: 'cart total', lc: 'left' }, left => {
+        profile.wallet = left; ids.forEach(id => apply(id, priceOf(id))); cart.clear();
+        qbox().innerHTML = `<p class="fb good">Paid ${fmt(total)}! You have ${fmt(profile.wallet)} left. Spending money now: ${fmt(profile.wallet - fee)}.</p>`; render();
+      });
+    };
+    if (ids.length < 2) return pay();
+    mountQuestion(qbox(), { tag: 'Checkout · add it up', cart: true, prompt: `Add up everything in your cart. What is the total cost?`, terms: ids.map((id, i) => ({ v: priceOf(id), l: SHOP.find(s => s.id === id).name.toLowerCase(), op: '+' })), lc: 'cart total' }, () => {
+      if (total > profile.wallet - fee) { overBudget('Your cart', total); render(); return; }
+      setTimeout(pay, 200);
+    });
+  };
+  const d = divOf(L), firstOfDiv = L === 0 || LEVELS[L - 1].tier !== tier;
+  showUI(`<div class="panel">
+    <div class="eyebrow">Pit Shop · Race ${L + 1} of 10 · ${d.name}</div>
+    <h2>${lv.name}</h2>
+    <div class="row" style="justify-content:space-between"><p class="muted">Your Pit Crew skills: <b style="color:var(--cyan)">${picksLabel()}</b></p><button class="btn alt try" id="chskills" type="button">Change my skills</button></div>
+    ${msg ? `<p class="fb tip">${msg}</p>` : ''}
+    ${firstOfDiv ? divisionCard(L, L > 0) : ''}
+    <p class="muted">Entry fee: ${fmt(fee)} · Prizes: 1st ${fmt(PRIZE(L)[0])}, 2nd ${fmt(PRIZE(L)[1])}, 3rd ${fmt(PRIZE(L)[2])} · Finish in the top 3 to move on.</p>
+    <div class="budget" id="bud"></div>
+    <div id="qbox"></div>
+    <div class="grid items" id="items"></div>
+    <div id="cart"></div>
+    <div class="receipt" id="rc"></div>
+    <div class="row"><button class="btn" id="race" disabled>Pay entry fee and race</button><button class="btn alt" id="quit">Quit to title</button></div>
+  </div>`);
+  render();
+  const go = () => {
+    const before = profile.wallet; profile.wallet -= fee;
+    const hz = lv.haz;
+    showUI(`<div class="panel"><div class="eyebrow">Race ${L + 1} · ${THEMES[lv.theme].label} · ${LAPS} laps · ${d.name}</div><h2>${lv.name}</h2>
+      <div class="col" style="align-self:flex-start"><div class="r"><span class="op"> </span>$${digitsHTML((before / 100).toFixed(2), 6)}<span class="lbl">wallet</span></div><div class="r"><span class="op">−</span>$${digitsHTML((fee / 100).toFixed(2), 6)}<span class="lbl">entry fee</span></div><div class="rule"></div><div class="r"><span class="op"> </span>$${digitsHTML((profile.wallet / 100).toFixed(2), 6)}<span class="lbl">wallet now</span></div></div>
+      <div class="budget">
+        <div class="stat"><small>Rival speed</small><b>${starsHTML(1 + Math.floor(L / 2), 5)}</b></div>
+        <div class="stat"><small>Hazards</small><b style="font-size:12px;line-height:1.6">${hz.puddle} puddle${hz.puddle === 1 ? '' : 's'}<br>${hz.oil} oil slick${hz.oil === 1 ? '' : 's'}</b></div>
+        <div class="stat"><small>Rival rockets</small><b style="color:${lv.aiFire ? 'var(--red)' : 'var(--green)'}">${lv.aiFire ? (L >= 7 ? 'OFTEN' : 'ON') : 'OFF'}</b></div>
+        ${tier >= 3 ? `<div class="stat"><small>Repairs</small><b style="color:var(--red)">25¢ a hit</b></div>` : ''}
+      </div>
+      <p>Finish in the top 3 to win prize money and unlock the next track.${tier >= 3 ? ' Spinning on oil or getting hit by a rocket costs 25¢ in repairs, so drive carefully!' : ''}</p>
+      <div class="row"><button class="btn" id="start">Start engines</button></div></div>`);
+    $('#start').onclick = () => { audioInit(); startRace(); };
+    $('#start').focus();
+  };
+  $('#race').onclick = go;
+  $('#quit').onclick = () => titleScreen();
+  $('#chskills').onclick = () => chooseSkills(() => shopScreen('Skills saved! Your next Pit Crew questions will use them.'), { fromShop: true });
+  const enableRace = () => { budgetDone = true; $('#race').disabled = false; render(); };
+  if (profile.wallet < fee) {
+    const short = fee - profile.wallet; profile.wallet = fee;
+    qbox().innerHTML = `<p class="fb tip">You don't have enough for the ${fmt(fee)} entry fee. Your sponsor added ${fmt(short)} so you can race. Spend nothing this time, and try to win!</p>`;
+    enableRace();
+  } else {
+    mountQuestion(qbox(), { tag: 'Budget check', prompt: `Before you shop, save money for the race. You have <span class="money">${fmt(profile.wallet)}</span> and the entry fee is <span class="money">${fmt(fee)}</span>. How much money can you spend in the shop?`, op: '-', a: profile.wallet, b: fee, la: 'wallet', lb: 'entry fee', lc: 'spending money' }, () => {
+      qbox().innerHTML = `<p class="fb good">Your budget is ${fmt(profile.wallet - fee)}. ${cartMode ? 'Fill your cart with upgrades that fit your budget, or save your money.' : 'Pick upgrades that fit your budget, or save your money for later.'}</p>`;
+      enableRace();
+    });
+  }
+}
+
+function showResults() {
+  state = 'menu'; setTouch(false);
+  const L = profile.level, tier = LEVELS[L].tier, p = cars[0], place = race.finishOrder.indexOf(p) + 1;
+  const prize = place <= 3 ? PRIZE(L)[place - 1] : 0, coins = race.coinTotal, repairs = race.repairs || 0;
+  const coinKinds = Object.keys(race.coins).length, coinCount = Object.values(race.coins).reduce((a, b) => a + b, 0);
+  const askCount = tier >= 2 && coinCount > 1;
+  profile.stats.races++; if (place === 1) profile.stats.wins++;
+  const coinRows = show => Object.keys(race.coins).map(Number).sort((a, b) => b - a).map(v => `<tr><td>${race.coins[v]} × ${COIN_NAME[v]}${race.coins[v] > 1 ? 's' : ''}</td><td class="m">${show ? fmt(race.coins[v] * v) : '?'}</td></tr>`).join('') || '<tr><td>No coins this race</td><td class="m">$0.00</td></tr>';
+  const order = race.finishOrder.concat(ranking().filter(c => !race.finishOrder.includes(c)));
+  showUI(`<div class="panel">
+    <div class="eyebrow">Race ${L + 1} results · ${LEVELS[L].name} · ${divOf(L).name}</div>
+    <div class="place" style="color:${place <= 3 ? 'var(--green)' : 'var(--red)'}">${ORD[place - 1]} PLACE</div>
+    <p class="muted">${order.map((c, i) => `${ORD[i]}: ${c.name}`).join(' · ')}</p>
+    <div class="row" style="align-items:flex-start;gap:20px">
+      <div class="card" style="flex:1 1 200px"><h3>Coins collected</h3><table class="coins" id="coinTable">${coinRows(!askCount)}<tr><td>Coin total</td><td class="m">${askCount ? '?' : fmt(coins)}</td></tr></table></div>
+      <div class="card" style="flex:1 1 200px"><h3>Prize money</h3><p style="font-family:var(--mono);font-size:20px;color:var(--green)">${fmt(prize)}</p><p class="muted">${place <= 3 ? `${ORD[place - 1]} place prize` : 'No prize for 4th. You lose a spare truck and must race this track again.'}</p></div>
+      ${tier >= 3 ? `<div class="card" style="flex:1 1 200px"><h3>Repair bill</h3><p style="font-family:var(--mono);font-size:20px;color:var(--red)">${fmt(repairs)}</p><p class="muted">${repairs ? `${repairs / REPAIR} hit${repairs / REPAIR > 1 ? 's' : ''} × 25¢` : 'No damage. Nice driving!'}</p></div>` : ''}
+    </div>
+    <div class="receipt" id="steps"></div>
+    <div id="qbox"></div>
+    <div id="after"></div>
+    <div id="pcc"></div>
+    <div id="nav"></div>
+  </div>`);
+  const qbox = $('#qbox'), after = $('#after'), steps = $('#steps'), nav = $('#nav');
+  const logStep = t => steps.insertAdjacentHTML('beforeend', `<span style="color:var(--green)">✓ ${t}</span>`);
+  const finish = () => runChallenges($('#pcc'), pccN, tier, nextButton);
+  const nextButton = () => {
+    const btn = document.createElement('div'); btn.className = 'row';
+    if (place <= 3) {
+      profile.level++; best = Math.max(best, Math.min(9, profile.level)); store.set('ccr_best', best);
+      if (profile.level >= LEVELS.length) { btn.innerHTML = '<button class="btn" id="nx">See your season trophy</button>'; nav.appendChild(btn); $('#nx').onclick = victoryScreen; return; }
+      btn.innerHTML = '<button class="btn" id="nx">Go to the Pit Shop</button>'; nav.appendChild(btn); $('#nx').onclick = () => shopScreen(); $('#nx').focus();
+    } else {
+      profile.lives--;
+      if (profile.lives < 0) { btn.innerHTML = '<button class="btn" id="nx">Continue</button>'; nav.appendChild(btn); $('#nx').onclick = gameOver; return; }
+      btn.innerHTML = '<button class="btn" id="nx">Back to the Pit Shop</button>'; nav.appendChild(btn); $('#nx').onclick = () => shopScreen(`You have ${profile.lives} spare truck${profile.lives === 1 ? '' : 's'} left. Finish in the top 3 this time!`); $('#nx').focus();
+    }
+  };
+  const colHTML = (a, b, op, la, lb, lc) => `<div class="col" style="align-self:flex-start"><div class="r"><span class="op"> </span>$${digitsHTML((a / 100).toFixed(2), 6)}<span class="lbl">${la}</span></div><div class="r"><span class="op">${op}</span>$${digitsHTML((b / 100).toFixed(2), 6)}<span class="lbl">${lb}</span></div><div class="rule"></div><div class="r"><span class="op"> </span>$${digitsHTML(((op === '+' ? a + b : a - b) / 100).toFixed(2), 6)}<span class="lbl">${lc}</span></div></div>`;
+  const deposit = earn => {
+    const before = profile.wallet; profile.wallet += earn; profile.stats.earned += earn;
+    qbox.innerHTML = '';
+    after.innerHTML = `<div class="card"><h3>Deposited</h3>${colHTML(before, earn, '+', 'wallet', 'take-home pay', 'new wallet')}</div>`;
+    finish();
+  };
+  // step 1 (Pro and up): count the coins
+  const countStep = next => {
+    if (!askCount) return next();
+    mountQuestion(qbox, { kind: 'count', tag: 'Payday · count your coins', prompt: 'Count your coins. How much money are they worth altogether?', coins: { ...race.coins } }, () => {
+      $('#coinTable').innerHTML = coinRows(true) + `<tr><td>Coin total</td><td class="m">${fmt(coins)}</td></tr>`;
+      logStep(`Coins: ${fmt(coins)}`); setTimeout(next, 200);
+    });
+  };
+  const repairStep = (amount, label, next) => {
+    if (!repairs) return next(amount);
+    profile.stats.spent += repairs;
+    mountQuestion(qbox, { tag: 'Payday · pay for repairs', prompt: `Your ${label} is <span class="money">${fmt(amount)}</span>, but the pit crew charges <span style="color:var(--red)">${fmt(repairs)}</span> for repairs. How much do you keep?`, op: '-', a: amount, b: repairs, la: label, lb: 'repairs', lc: 'take-home pay' }, net => { logStep(`After repairs: ${fmt(net)}`); setTimeout(() => next(net), 200); });
+  };
+  countStep(() => {
+    if (prize > 0) {
+      mountQuestion(qbox, { tag: 'Payday · add your prize', prompt: `You collected <span class="money">${fmt(coins)}</span> in coins and won a <span class="money">${fmt(prize)}</span> prize. How much money did you earn in this race?`, op: '+', a: coins, b: prize, la: 'coins', lb: 'prize', lc: 'race money' }, earn => {
+        logStep(`Race money: ${fmt(earn)}`);
+        setTimeout(() => repairStep(earn, 'race money', deposit), 200);
+      });
+    } else {
+      const wrap = total => {
+        if (repairs) { const before = total; profile.wallet = total - repairs; profile.stats.spent += repairs; qbox.innerHTML = ''; after.innerHTML = `<div class="card"><h3>Repairs paid</h3>${colHTML(before, repairs, '−', 'wallet', 'repairs', 'new wallet')}</div>`; }
+        else qbox.innerHTML = `<p class="fb good">Your wallet now has ${fmt(profile.wallet)}.</p>`;
+        finish();
+      };
+      if (coins > 0) {
+        mountQuestion(qbox, { tag: 'Payday', prompt: `You had <span class="money">${fmt(profile.wallet)}</span> and collected <span class="money">${fmt(coins)}</span> in coins. How much is in your wallet now?`, op: '+', a: profile.wallet, b: coins, la: 'wallet', lb: 'coins', lc: 'new wallet' }, total => {
+          profile.stats.earned += coins; profile.wallet = total; wrap(total);
+        });
+      } else wrap(profile.wallet);
+    }
+  });
+}
+
+function qualRulesHTML(place, score, cup) {
+  const row = (c, name, rule) => `<tr class="${cup === c ? 'me' : ''}"><td>${cup === c ? '► ' : ''}${name}</td><td>${rule}</td></tr>`;
+  return `<div style="overflow-x:auto;max-width:100%"><table class="tbl rules"><tr><th>Cup</th><th>How to qualify</th></tr>
+    ${row(3, 'Champion Cup · starts at Race 7', '1st place and 3 of 3 questions right on the first try')}
+    ${row(2, 'Pro Cup · starts at Race 4', '1st or 2nd place and at least 2 questions right')}
+    ${row(1, 'Rookie Cup · starts at Race 1', '3rd or 4th place, or fewer than 2 questions right')}</table></div>`;
+}
+function qualifierIntro() {
+  state = 'menu'; profile = newProfile(0); T = buildTrack(-1);
+  showUI(`<div class="panel"><div class="eyebrow">Step 2 of 2 · season start</div><h2>Qualifying Race</h2>
+    <p>Race 2 laps around the <b>Qualifier Ring</b> in a stock truck. After the race, the Pit Crew asks you 3 questions about the skills you picked: <b style="color:var(--cyan)">${picksLabel()}</b>. Your finish and your answers decide which cup you start in.</p>
+    ${qualRulesHTML(0, 0, 0)}
+    <p class="muted">${lastInput === 'touch' ? 'Slide your left thumb on the steering pad. The gas is automatic.' : 'Use the arrow keys to drive. Space fires a rocket.'}</p>
+    <div class="row"><button class="btn" id="qgo">Start engines</button><button class="btn alt" id="qback">Back</button></div></div>`);
+  $('#qgo').onclick = () => { audioInit(); startRace(-1); };
+  $('#qback').onclick = () => chooseSkills(qualifierIntro);
+  $('#qgo').focus();
+}
+function showQualResults() {
+  state = 'menu'; setTouch(false);
+  const place = race.finishOrder.indexOf(cars[0]) + 1, order = race.finishOrder.concat(ranking().filter(c => !race.finishOrder.includes(c)));
+  showUI(`<div class="panel"><div class="eyebrow">Qualifying results · Qualifier Ring</div>
+    <div class="place" style="color:${place <= 2 ? 'var(--green)' : 'var(--yellow)'}">${ORD[place - 1]} PLACE</div>
+    <p class="muted">${order.map((c, i) => `${ORD[i]}: ${c.name}`).join(' · ')}</p>
+    <div id="pcc"></div><div id="nav"></div></div>`);
+  const pool = activePool(), stds = []; for (let i = 0; i < 3; i++) stds.push(pickStd(stds, pool));
+  runChallenges($('#pcc'), 3, 2, score => {
+    const cup = place === 1 && score === 3 ? 3 : place <= 2 && score >= 2 ? 2 : 1, L = [0, 0, 3, 6][cup], name = DIVISIONS[cup].name;
+    $('#nav').innerHTML = `<div class="card"><h3>You qualified for the ${name}!</h3><p>You finished ${ORD[place - 1]} and got ${score} of 3 questions right on the first try.</p>${qualRulesHTML(place, score, cup)}</div>
+      <div class="row"><button class="btn" id="enter">Enter the ${name}</button></div>`;
+    beep(523, 0.15); setTimeout(() => beep(784, 0.3), 160);
+    $('#enter').onclick = () => {
+      const st = profile.stats; profile = newProfile(L); profile.stats = st; profile.cup = name;
+      best = Math.max(best, L); store.set('ccr_best', best);
+      shopScreen(`Welcome to the ${name}! Your season starts at Race ${L + 1}.`);
+    };
+    $('#enter').focus();
+  }, { stds, bonus: false, title: 'Qualifying questions', sub: 'Only answers that are right on the first try count toward your cup.', label: 'Question' });
+}
+
+function gameOver() {
+  state = 'menu';
+  showUI(`<div class="panel"><div class="eyebrow">Out of spare trucks</div><h2>Game over</h2>
+    <p>You still have ${fmt(profile.wallet)} saved. Try ${LEVELS[profile.level].name} again with 3 new spare trucks.</p>
+    <div class="row"><button class="btn" id="again">Try this track again</button><button class="btn alt" id="t">Quit to title</button></div></div>`);
+  $('#again').onclick = () => { profile.lives = 3; shopScreen(); };
+  $('#t').onclick = titleScreen;
+}
+
+function victoryScreen() {
+  state = 'menu'; const s = profile.stats;
+  showUI(`<div class="panel"><div class="eyebrow">Season complete</div><h1>COIN CUP<br>CHAMPION!</h1>
+    <p>You finished all 10 races. Here is how you did with your money.</p>
+    <div class="budget">
+      <div class="stat"><small>Money earned</small><b class="money">${fmt(s.earned)}</b></div>
+      <div class="stat"><small>Money spent</small><b style="color:var(--red)">${fmt(s.spent)}</b></div>
+      <div class="stat"><small>Final wallet</small><b class="money">${fmt(profile.wallet)}</b></div>
+      <div class="stat"><small>Race wins</small><b>${s.wins} of ${s.races}</b></div>
+      <div class="stat"><small>Right on 1st try</small><b style="color:var(--yellow)">${s.first} of ${s.q}</b></div>
+    </div>
+    <p class="muted">Money check: you earned ${fmt(s.earned)} and spent ${fmt(s.spent)} on upgrades and repairs. The rest went to entry fees or stayed in your wallet.</p>
+    ${profile.cup ? `<p>You qualified for the <b>${profile.cup}</b>.</p>` : ''}
+    <h3>Indiana math standards: first-try results</h3>
+    ${standardsTable(s.byStd || {})}
+    <div class="row"><button class="btn" id="t">Back to title</button></div></div>`);
+  $('#t').onclick = titleScreen;
+}
+
+function pauseGame() {
+  if (!(state === 'race' || state === 'countdown')) return;
+  const prev = state; state = 'paused';
+  showUI(`<div class="panel" style="max-width:420px"><h2>Paused</h2><p class="muted">Coins this race: ${fmt(race.coinTotal)}</p>
+    <div class="row"><button class="btn" id="res">Resume</button><button class="btn alt" id="q">Quit race</button></div></div>`);
+  $('#res').onclick = () => { hideUI(); state = prev; setTouch(true); lastT = performance.now(); };
+  $('#res').focus();
+  $('#q').onclick = () => titleScreen();
+}
+
+/* ============================== boot ============================== */
+function resize() {
+  W = cv.clientWidth || innerWidth; H = cv.clientHeight || innerHeight;
+  PX = Math.max(2, Math.round(H / 230)); DPR = 1 / PX;
+  cv.width = Math.ceil(W / PX); cv.height = Math.ceil(H / PX);
+  HDPR = Math.min(2, window.devicePixelRatio || 1); hud.width = Math.round(W * HDPR); hud.height = Math.round(H * HDPR);
+  ctx.imageSmoothingEnabled = false;
+  K = Math.max(0.6, Math.min(1.45, Math.min(W / 900, H / 560)));
+}
+addEventListener('resize', resize);
+function start() { resize(); titleScreen(); requestAnimationFrame(t => { lastT = t; frame(t); }); }
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+
+</body></html>
