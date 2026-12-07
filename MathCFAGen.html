@@ -120,6 +120,23 @@
     body[data-mode="exit"] .test-only, body[data-mode="morning"] .test-only { display: none; }
     body[data-mode="morning"] .std-row input[type=number], body[data-mode="morning"] .std-head span:nth-child(n+3) { visibility: hidden; }
     body:not([data-mode="lesson"]) .lesson-only, body[data-mode="lesson"] .no-lesson { display: none; }
+    body:not([data-mode="worksheet"]) .ws-only, body[data-mode="worksheet"] .no-ws { display: none; }
+    .ws-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; }
+    .ws-checks label { display: flex; align-items: center; gap: 6px; font-weight: 400; cursor: pointer; }
+    .ws-checks input { width: 16px; height: 16px; accent-color: var(--teal-700); }
+    .ws-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ws-card { border: 1.5px solid #888; border-radius: 8px; padding: 10px 12px; break-inside: avoid; }
+    .ws-card.wide { grid-column: 1 / -1; }
+    .ws-q { font-size: 15px; margin-bottom: 6px; line-height: 1.35; }
+    .ws-expr { font-weight: 700; font-size: 18px; white-space: nowrap; }
+    .ws-methods { display: flex; gap: 28px; align-items: flex-start; flex-wrap: wrap; }
+    .ws-mname { font-size: 12px; font-style: italic; color: #333; margin-bottom: 4px; }
+    .ws-method .fig { margin: 0; }
+    .ws-method .fig svg { max-width: 100%; height: auto; }
+    .ws-left { font-size: 13px; margin-top: 2px; }
+    .ws-ans { margin-top: 10px; font-size: 15px; }
+    .ws-line { display: inline-block; width: 1.6in; border-bottom: 1px solid #000; }
+    .ws-hint { font-size: 12px; color: #444; margin-top: 2px; }
     body[data-mode="lesson"] .std-row input[type=number], body[data-mode="lesson"] .std-head span:nth-child(n+3) { visibility: hidden; }
     .modes { flex-wrap: wrap; }
     .l-head { border-bottom: 3px solid var(--teal-700); padding-bottom: 6px; margin-bottom: 14px; }
@@ -208,6 +225,7 @@
             <button type="button" data-mode="exit" aria-pressed="false">Exit Ticket</button>
             <button type="button" data-mode="morning" aria-pressed="false">Morning Work</button>
             <button type="button" data-mode="lesson" aria-pressed="false">Lesson</button>
+            <button type="button" data-mode="worksheet" aria-pressed="false">Worksheet</button>
         </div>
     </div>
 
@@ -244,6 +262,26 @@
                     <option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
                 </select>
             </div>
+            <div class="field ws-only">
+                <label>Division methods (4.CA.2)</label>
+                <div class="ws-checks" id="ws-div"></div>
+            </div>
+            <div class="field ws-only">
+                <label>Multiplication methods (4.CA.1)</label>
+                <div class="ws-checks" id="ws-mul"></div>
+            </div>
+            <div class="field ws-only">
+                <label for="f-rem">Division remainders</label>
+                <select id="f-rem">
+                    <option value="mix">Mix of both</option>
+                    <option value="none">No remainders</option>
+                    <option value="with">Every problem has a remainder</option>
+                </select>
+            </div>
+            <div class="checks ws-only">
+                <label><input type="checkbox" id="f-twoways"> Solve two ways (solve with one method, check with another)</label>
+                <label><input type="checkbox" id="f-words"> Include some word problems (every third problem)</label>
+            </div>
             <div class="field lesson-only">
                 <label for="f-block">Math block length</label>
                 <select id="f-block">
@@ -259,7 +297,7 @@
                     <option value="2">2 (half sheets to cut apart)</option>
                 </select>
             </div>
-            <div class="field test-only no-lesson">
+            <div class="field test-only no-lesson no-ws">
                 <label for="f-layout">Page layout</label>
                 <select id="f-layout">
                     <option value="4">4 questions per page (most work space)</option>
@@ -279,7 +317,7 @@
                     <option value="3">DOK 3: Reasoning and explaining</option>
                 </select>
             </div>
-            <div class="checks test-only no-lesson">
+            <div class="checks test-only no-lesson no-ws">
                 <label><input type="checkbox" id="f-newpage"> Start each standard on a new page</label>
                 <label><input type="checkbox" id="f-score"> Add a score-by-standard table at the end</label>
             </div>
@@ -1543,6 +1581,7 @@
             eou: { title: 'Math End of Unit Assessment', sub: '', bank: CURRENT_BANK, layout: '5', rigor: 'mix', newPage: true, score: true, sel: { '4.NS.1': 5, '4.NS.7': 5 }, defaultCount: 5 },
             morning: { title: 'Morning Work', sub: '', bank: CURRENT_BANK, layout: '5', rigor: 'mix', newPage: false, score: false, days: '5', perDay: '5', sel: { '4.NS.1': 1, '4.NS.7': 1, '4.CA.1': 1, '4.CA.3': 1, '4.CA.4': 1 }, defaultCount: 1 },
             lesson: { title: 'Lesson', sub: '', bank: CURRENT_BANK, block: '75', layout: '5', rigor: 'mix', newPage: false, score: false, sel: { '4.CA.2': 1 }, defaultCount: 1 },
+            worksheet: { title: 'Practice Worksheet', sub: '', bank: CURRENT_BANK, layout: '5', rigor: 'mix', newPage: false, score: false, divMethods: 'tchart,box,partial,standard', mulMethods: 'box,partial,standard', remainders: 'mix', twoWays: false, words: true, sel: { '4.CA.2': 6 }, defaultCount: 6 },
             exit: { title: 'Exit Ticket', sub: '', bank: CURRENT_BANK, layout: 'compact', rigor: 'mix', newPage: false, score: false, copies: '2', sel: { '4.CA.4': 3 }, defaultCount: 3 }
         };
         const state = { mode: 'cfa', settings: JSON.parse(JSON.stringify(MODE_DEFAULTS)), showKey: false, code: newCode(), built: null };
@@ -1967,16 +2006,237 @@
             sheet.appendChild(sg);
         }
 
+
+        // =====================================================================
+        // Worksheet tab: extra practice for early finishers
+        // =====================================================================
+        // 4.CA.1 and 4.CA.2 get computation problems with blank strategy templates (box model, T-chart,
+        // partial products or quotients, standard algorithm). Other standards get practice questions.
+        const DIV_METHODS = [['tchart', 'T-chart'], ['box', 'Box model'], ['partial', 'Partial quotients'], ['standard', 'Standard algorithm']];
+        const MUL_METHODS = [['box', 'Box model (area model)'], ['partial', 'Partial products'], ['standard', 'Standard algorithm']];
+        const methodName = (kind, key) => (kind === 'div' ? DIV_METHODS : MUL_METHODS).find(m => m[0] === key)[1];
+        const INK = '#222', GUIDE = '#9aa';
+
+        // ---- Blank templates (SVG) ----
+        function svgWrap(w, h, body, label) {
+            return `<svg viewBox="0 0 ${w} ${h}" width="${w}" role="img" aria-label="${label}">${body}</svg>`;
+        }
+        const txt = (x, y, t, size = 20, anchor = 'middle', weight = 'normal') =>
+            `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}" font-family="Arial" fill="${INK}">${t}</text>`;
+
+        // Box model for division: divisor on the left, empty boxes, and a blank line above each box for the partial quotient
+        function blankDivBox(divisor, boxes) {
+            const bw = 78, bh = 58, lw = 46, top = 34;
+            let s = txt(lw - 18, top + bh / 2 + 8, divisor, 24, 'middle', 'bold');
+            for (let i = 0; i < boxes; i++) {
+                const x = lw + i * bw;
+                s += `<line x1="${x + 14}" y1="${top - 8}" x2="${x + bw - 14}" y2="${top - 8}" stroke="${GUIDE}" stroke-width="1.5"/>`;
+                s += `<rect x="${x}" y="${top}" width="${bw}" height="${bh}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+            }
+            return svgWrap(lw + boxes * bw + 4, top + bh + 4, s, 'blank box model');
+        }
+        // Blank T-chart with headers for groups of the divisor
+        function blankTChart(divisor, rows = 6) {
+            const colW = 120, rowH = 26, w = colW * 2 + 8, lineY = 30;
+            let s = txt(4 + colW / 2, 20, `Groups of ${divisor}`, 15, 'middle', 'bold') + txt(4 + colW * 1.5, 20, 'Total', 15, 'middle', 'bold');
+            s += `<line x1="4" y1="${lineY}" x2="${4 + colW * 2}" y2="${lineY}" stroke="${INK}" stroke-width="2"/>`;
+            s += `<line x1="${4 + colW}" y1="4" x2="${4 + colW}" y2="${lineY + rows * rowH}" stroke="${INK}" stroke-width="2"/>`;
+            for (let k = 1; k <= rows; k++) s += `<line x1="18" y1="${lineY + k * rowH}" x2="${colW - 10}" y2="${lineY + k * rowH}" stroke="${GUIDE}" stroke-dasharray="3 4"/><line x1="${colW + 18}" y1="${lineY + k * rowH}" x2="${colW * 2 - 10}" y2="${lineY + k * rowH}" stroke="${GUIDE}" stroke-dasharray="3 4"/>`;
+            return svgWrap(w, lineY + rows * rowH + 6, s, 'blank T-chart');
+        }
+        // Long division bracket: divisor ) dividend, with room above for the quotient and below for the work.
+        // With side = true, a column on the right records partial quotients.
+        function divBracket(divisor, dividend, side) {
+            const dv = fmt(dividend).replace(/,/g, ''), cw = 17, x0 = 44, top = 40;
+            const w = x0 + dv.length * cw + 28 + (side ? 74 : 0), h = 190;
+            let s = txt(x0 - 14, top + 24, divisor, 22, 'end');
+            s += `<path d="M${x0 - 6} ${top} q10 14 0 34" fill="none" stroke="${INK}" stroke-width="2"/>`;
+            s += `<line x1="${x0 - 6}" y1="${top}" x2="${x0 + dv.length * cw + 16}" y2="${top}" stroke="${INK}" stroke-width="2"/>`;
+            [...dv].forEach((d, i) => { s += txt(x0 + 8 + i * cw + cw / 2, top + 24, d, 22, 'middle'); });
+            if (side) {
+                const xs = x0 + dv.length * cw + 26;
+                s += `<line x1="${xs}" y1="${top}" x2="${xs}" y2="${h - 8}" stroke="${INK}" stroke-width="2"/>`;
+                s += txt(xs + 36, top - 8, 'groups', 12, 'middle');
+            }
+            return svgWrap(w, h, s, side ? 'partial quotients' : 'long division');
+        }
+        // Box model for multiplication: a grid with a blank line for each part on the top and side
+        function blankMulBox(cols, rows) {
+            const bw = 70, bh = rows > 1 ? 46 : 56, lw = 40, top = 30;
+            let s = '';
+            for (let c = 0; c < cols; c++) s += `<line x1="${lw + c * bw + 12}" y1="${top - 8}" x2="${lw + (c + 1) * bw - 12}" y2="${top - 8}" stroke="${GUIDE}" stroke-width="1.5"/>`;
+            for (let r = 0; r < rows; r++) {
+                s += `<line x1="6" y1="${top + r * bh + bh / 2 + 6}" x2="${lw - 8}" y2="${top + r * bh + bh / 2 + 6}" stroke="${GUIDE}" stroke-width="1.5"/>`;
+                for (let c = 0; c < cols; c++) s += `<rect x="${lw + c * bw}" y="${top + r * bh}" width="${bw}" height="${bh}" fill="#fff" stroke="${INK}" stroke-width="2"/>`;
+            }
+            return svgWrap(lw + cols * bw + 4, top + rows * bh + 4, s, 'blank box model');
+        }
+        // Vertical layout: factors stacked, then blank lines for partial products (or plain work space)
+        function vertical(a, b, lines) {
+            const A = String(a), B = String(b), cw = 17, width = Math.max(A.length, B.length + 2, 5) * cw + 30, right = width - 8;
+            let s = '';
+            [...A].reverse().forEach((d, i) => { s += txt(right - cw / 2 - i * cw, 26, d, 22); });
+            [...B].reverse().forEach((d, i) => { s += txt(right - cw / 2 - i * cw, 54, d, 22); });
+            s += txt(right - cw / 2 - (Math.max(A.length, B.length) + 0.6) * cw, 54, '×', 22);
+            s += `<line x1="8" y1="62" x2="${right}" y2="62" stroke="${INK}" stroke-width="2"/>`;
+            let y = 62;
+            if (lines) {
+                for (let k = 0; k < lines; k++) { y += 28; s += `<line x1="22" y1="${y}" x2="${right}" y2="${y}" stroke="${GUIDE}" stroke-dasharray="3 4"/>`; }
+                y += 8; s += txt(10, y + 6, '+', 22, 'start') + `<line x1="8" y1="${y + 10}" x2="${right}" y2="${y + 10}" stroke="${INK}" stroke-width="2"/>`;
+                y += 40;
+            } else y += 110;
+            return svgWrap(width, y, s, lines ? 'partial products' : 'standard algorithm');
+        }
+
+        // ---- Problems ----
+        function divProblem(remainders) {
+            let d, n;
+            const withR = remainders === 'with' ? true : remainders === 'none' ? false : R() < 0.5;
+            do {
+                d = randInt(2, 9);
+                n = pick([2, 3, 3, 3, 4, 4]) === 2 ? randInt(20, 99) : R() < 0.6 ? randInt(100, 999) : randInt(1000, 9999);
+                if (!withR) n -= n % d;
+            } while (n < 20 || (withR && n % d === 0) || Math.floor(n / d) < 4);
+            return { d, n, q: Math.floor(n / d), r: n % d };
+        }
+        function mulProblem() {
+            const t = pick(['2x1', '3x1', '4x1', '2x2', '2x2', '3x1']);
+            const a = t === '2x1' || t === '2x2' ? randInt(12, 98) : t === '3x1' ? randInt(102, 989) : randInt(1012, 8979);
+            const b = t === '2x2' ? randInt(12, 89) : randInt(3, 9);
+            return { a, b, p: a * b };
+        }
+        const DIV_WORDS = [
+            (n, d) => `A school has ${fmt(n)} pencils to share equally among ${d} classrooms. How many pencils does each classroom get?`,
+            (n, d) => `A farmer packs ${fmt(n)} apples into ${d} crates with the same number in each crate. How many apples go in each crate?`,
+            (n, d) => `${fmt(n)} students sign up for ${d} equal teams. How many students are on each team?`,
+            (n, d) => `A baker puts ${fmt(n)} cookies into bags of ${d}. How many bags can the baker fill?`
+        ];
+        const MUL_WORDS = [
+            (a, b) => `A theater has ${fmt(b)} rows with ${fmt(a)} seats in each row. How many seats are there?`,
+            (a, b) => `A factory makes ${fmt(a)} toy cars each day. How many toy cars does it make in ${b} days?`,
+            (a, b) => `Each box holds ${fmt(a)} crayons. How many crayons are in ${b} boxes?`
+        ];
+        // Place-value split of the quotient for the box model key: 213 -> tops 200, 10, 3 and parts 800, 40, 12 (+ remainder)
+        function divKey(P) {
+            const tops = String(P.q).split('').map((dg, i, a) => Number(dg) * 10 ** (a.length - 1 - i)).filter(Boolean);
+            const parts = tops.map(t => t * P.d); parts[parts.length - 1] += P.r;
+            const rows = partialRows(P.n, P.d).rows;
+            return { box: `${parts.map(fmt).join(' | ')} → ${tops.map(fmt).join(' + ')}`, tchart: rows.map(r => `${r[0]} groups = ${fmt(r[1])}`).join('; ') };
+        }
+        function mulKey(P) {
+            const pa = String(P.a).split('').map((dg, i, a) => Number(dg) * 10 ** (a.length - 1 - i)).filter(Boolean);
+            const pb = String(P.b).split('').map((dg, i, a) => Number(dg) * 10 ** (a.length - 1 - i)).filter(Boolean);
+            return pb.flatMap(y => pa.map(x => x * y)).map(fmt).join(' + ');
+        }
+
+        function buildWorksheet(s, notices) {
+            const ids = STANDARDS.map(x => x.id).filter(id => s.sel[id] !== undefined);
+            const divOn = DIV_METHODS.map(m => m[0]).filter(k => (s.divMethods || 'tchart,box,partial,standard').split(',').includes(k));
+            const mulOn = MUL_METHODS.map(m => m[0]).filter(k => (s.mulMethods || 'box,partial,standard').split(',').includes(k));
+            return ids.map(id => {
+                const count = s.sel[id];
+                if (id === '4.CA.2' || id === '4.CA.1') {
+                    const div = id === '4.CA.2', on = div ? divOn : mulOn, seen = new Set(), probs = [];
+                    for (let i = 0, tries = 0; probs.length < count && tries < count * 20; tries++) {
+                        const P = div ? divProblem(s.remainders || 'mix') : mulProblem();
+                        const k = div ? `${P.n}/${P.d}` : `${P.a}x${P.b}`;
+                        if (seen.has(k)) continue;
+                        seen.add(k);
+                        const j = probs.length;
+                        const methods = s.twoWays && on.length > 1 ? [on[j % on.length], on[(j + 1) % on.length]] : [on[j % on.length]];
+                        const word = s.words !== false && j % 3 === 2;
+                        const story = word ? (div ? pick(DIV_WORDS)(P.n, P.d) : pick(MUL_WORDS)(P.a, P.b)) : null;
+                        probs.push({ kind: div ? 'div' : 'mul', P, methods, story });
+                    }
+                    return { stdId: id, compute: true, probs };
+                }
+                return buildSection(id, count, s.rigor, notices);
+            });
+        }
+
+        function renderWorksheet(sections) {
+            const s = S(), sheet = $('sheet');
+            sheet.innerHTML = '';
+            const head = el('div', 'x-head'), left = el('div');
+            left.appendChild(el('h1', 'x-title', (s.title || 'Practice Worksheet') + (state.showKey ? ' (Teacher Key)' : '')));
+            left.appendChild(el('p', 'x-std', (sections.map(x => STANDARDS.find(y => y.id === x.stdId).label).join('; ') || 'No standard picked') + (s.sub ? '  |  ' + s.sub : '') + '  |  Version ' + fullCode()));
+            const nm = el('div', 'x-name'); nm.append('Name:', el('span'));
+            head.append(left, nm);
+            const wrapAll = el('div', 'student-part');
+            wrapAll.appendChild(head);
+            if (!sections.length) { wrapAll.appendChild(el('p', 'empty', 'Pick at least one standard to build a worksheet.')); sheet.appendChild(wrapAll); return; }
+            let n = 1;
+            sections.forEach((sec, si) => {
+                const std = STANDARDS.find(x => x.id === sec.stdId);
+                if (sections.length > 1) wrapAll.appendChild(el('div', 'stu-h', std.label));
+                if (!sec.compute) {
+                    if (NEEDS_REFERENCE.includes(sec.stdId)) wrapAll.appendChild(referenceChart());
+                    const box = el('div', 'stu-q');
+                    sec.questions.forEach(q => box.appendChild(questionEl(q, n++)));
+                    wrapAll.appendChild(box);
+                    return;
+                }
+                const grid = el('div', 'ws-grid');
+                sec.probs.forEach(pr => {
+                    const card = el('div', 'ws-card' + (pr.methods.length > 1 ? ' wide' : ''));
+                    const P = pr.P;
+                    const expr = pr.kind === 'div' ? `${fmt(P.n)} ÷ ${P.d}` : `${fmt(P.a)} × ${fmt(P.b)}`;
+                    const top = el('div', 'ws-q');
+                    top.appendChild(el('b', '', n++ + '.  '));
+                    top.appendChild(document.createTextNode(pr.story ? pr.story + ' ' : ''));
+                    top.appendChild(el('span', 'ws-expr', expr));
+                    card.appendChild(top);
+                    const row = el('div', 'ws-methods');
+                    pr.methods.forEach((m, mi) => {
+                        const col = el('div', 'ws-method');
+                        col.appendChild(el('div', 'ws-mname', (pr.methods.length > 1 ? (mi === 0 ? 'Solve with: ' : 'Check with: ') : 'Use: ') + methodName(pr.kind, m)));
+                        const fig = el('div', 'fig');
+                        if (pr.kind === 'div') {
+                            const boxes = String(P.q).length;
+                            fig.innerHTML = m === 'tchart' ? blankTChart(P.d) + `<div class="ws-left">Left over: ______</div>`
+                                : m === 'box' ? blankDivBox(P.d, boxes)
+                                : divBracket(P.d, P.n, m === 'partial');
+                        } else {
+                            const cols = String(P.a).length, rows = String(P.b).length;
+                            fig.innerHTML = m === 'box' ? blankMulBox(cols, rows) : vertical(P.a, P.b, m === 'partial' ? cols * rows : 0);
+                        }
+                        col.appendChild(fig);
+                        row.appendChild(col);
+                    });
+                    card.appendChild(row);
+                    const ans = el('div', 'ws-ans');
+                    if (state.showKey) {
+                        const res = pr.kind === 'div' ? `${fmt(P.q)}${P.r ? ' R' + P.r : ''}` : fmt(P.p);
+                        ans.innerHTML = `<b>Answer: ${res}</b>`;
+                        const hints = pr.kind === 'div'
+                            ? (() => { const k = divKey(P); return pr.methods.map(m => m === 'box' ? `Box: ${k.box}` : m === 'tchart' ? `T-chart: ${k.tchart}` : '').filter(Boolean); })()
+                            : pr.methods.includes('box') || pr.methods.includes('partial') ? [`Partial products: ${mulKey(P)}`] : [];
+                        hints.forEach(h => ans.appendChild(el('div', 'ws-hint', h)));
+                    } else ans.innerHTML = 'Answer: <span class="ws-line"></span>';
+                    card.appendChild(ans);
+                    grid.appendChild(card);
+                });
+                wrapAll.appendChild(grid);
+            });
+            sheet.appendChild(wrapAll);
+            if (state.showKey) {
+                const k = el('div', 'end-block');
+                k.appendChild(el('p', 'x-note', 'Answers for the practice questions are marked on the page. Box model and T-chart breakdowns show one way to solve; accept any correct breakdown.'));
+                sheet.appendChild(k);
+            }
+        }
+
         // ---------- Full version codes ----------
         // A code holds the random seed AND every setting that shapes the test (mode, standards, counts,
         // level, and so on). Loading a code restores those settings, so anyone who loads it gets the
         // exact same test. Changing a setting changes the code to match. Title and subtitle are not stored.
         const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         const CODE_MODES = ['cfa', 'eou', 'exit', 'morning'];
-        const MODE_NAMES = { cfa: 'Quick CFA', eou: 'End of Unit', exit: 'Exit Ticket', morning: 'Morning Work', lesson: 'Lesson' };
+        const MODE_NAMES = { cfa: 'Quick CFA', eou: 'End of Unit', exit: 'Exit Ticket', morning: 'Morning Work', lesson: 'Lesson', worksheet: 'Worksheet' };
         // The code's mode digit only has room for four modes, so a Lesson code is stored as Quick CFA plus a
         // "lesson" flag (and the block length) at the very end. Older codes read that flag as off.
-        const codeMode = m => m === 'lesson' ? 'cfa' : m;
+        // A Worksheet code is stored as End of Unit plus a "worksheet" flag and its settings, after the lesson flag.
+        const codeMode = m => m === 'lesson' ? 'cfa' : m === 'worksheet' ? 'eou' : m;
         function encoderIO() {
             const digits = [];
             return { digits, num(radix, v) { v = Math.max(0, Math.min(radix - 1, v | 0)); digits.push([v, radix]); return v; } };
@@ -2052,6 +2312,12 @@
             fresh.sub = state.settings[mode].sub;
             settingsCodec(io, fresh, mode);
             if (io.rest() !== 0n) { flash('That code does not check out. A character is probably mistyped.'); return; }
+            if (fresh.isWorksheet) {
+                mode = 'worksheet';
+                const keep = ['sel', 'bank', 'rigor', 'divMethods', 'mulMethods', 'remainders', 'twoWays', 'words'];
+                fresh = { ...JSON.parse(JSON.stringify(MODE_DEFAULTS.worksheet)), title: state.settings.worksheet.title, sub: state.settings.worksheet.sub, ...Object.fromEntries(keep.map(k => [k, fresh[k]])) };
+            }
+            delete fresh.isWorksheet;
             if (fresh.isLesson) {
                 mode = 'lesson';
                 fresh = { ...JSON.parse(JSON.stringify(MODE_DEFAULTS.lesson)), title: state.settings.lesson.title, sub: state.settings.lesson.sub, sel: fresh.sel, bank: fresh.bank, block: fresh.block };
@@ -2067,7 +2333,7 @@
         const CODE_TAG = 'MATH', OTHER_TAG = 'ELA', OTHER_NAME = 'ELA generator';
         function settingsCodec(io, s, mode) {
             s.rigor = optCodec(io, ['mix', 'all', '1', '2', '3'], s.rigor);
-            if (codeMode(mode) === 'cfa' || mode === 'eou') {
+            if (['cfa', 'eou'].includes(codeMode(mode))) {
                 s.layout = optCodec(io, ['4', '5', '6', 'compact'], s.layout);
                 s.newPage = boolCodec(io, s.newPage); s.score = boolCodec(io, s.score);
             }
@@ -2083,6 +2349,16 @@
             s.bank = io.num(16, s.bank || 0);   // added later: codes made before banks existed read back as bank 0
             s.isLesson = boolCodec(io, mode === 'lesson' || s.isLesson);   // added last, so older codes read it as off
             if (s.isLesson) s.block = optCodec(io, BLOCK_CHOICES, s.block || '75');
+            s.isWorksheet = boolCodec(io, mode === 'worksheet' || s.isWorksheet);   // added after the lesson flag; older codes read it as off
+            if (s.isWorksheet) {
+                const toMask = (list, str) => list.reduce((m, x, i) => (String(str || '').split(',').includes(x[0]) ? m | (1 << i) : m), 0);
+                const fromMask = (list, m) => list.filter((x, i) => m & (1 << i)).map(x => x[0]).join(',');
+                s.divMethods = fromMask(DIV_METHODS, io.num(16, toMask(DIV_METHODS, s.divMethods ?? 'tchart,box,partial,standard')));
+                s.mulMethods = fromMask(MUL_METHODS, io.num(8, toMask(MUL_METHODS, s.mulMethods ?? 'box,partial,standard')));
+                s.remainders = optCodec(io, ['mix', 'none', 'with'], s.remainders || 'mix');
+                s.twoWays = boolCodec(io, s.twoWays);
+                s.words = boolCodec(io, s.words !== false);
+            }
         }
 
 
@@ -2090,6 +2366,12 @@
             const s = S();
             const notices = [];
             R = makeRng(state.code + '|' + state.mode);
+            if (state.mode === 'worksheet') {
+                state.built = { sections: buildWorksheet(s, notices), notices };
+                R = Math.random;
+                renderNotices(); renderSheet();
+                return;
+            }
             if (state.mode === 'lesson') {
                 state.built = { lesson: buildLesson(s), sections: [], notices };
                 R = Math.random;
@@ -2120,7 +2402,25 @@
             $('f-perday').value = s.perDay || '5';
             $('f-block').value = s.block || '75';
             $('btn-print').textContent = state.mode === 'lesson' ? 'Print lesson and worksheets' : 'Print';
-            $('std-hint').textContent = state.mode === 'lesson'
+            $('f-rem').value = s.remainders || 'mix';
+            $('f-twoways').checked = !!s.twoWays;
+            $('f-words').checked = s.words !== false;
+            [['ws-div', DIV_METHODS, 'divMethods'], ['ws-mul', MUL_METHODS, 'mulMethods']].forEach(([box, list, key]) => {
+                const wrap = $(box); wrap.innerHTML = '';
+                const on = String(s[key] ?? MODE_DEFAULTS.worksheet[key]).split(',');
+                list.forEach(([k, label]) => {
+                    const lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = on.includes(k);
+                    cb.addEventListener('change', () => {
+                        const now = list.map(m => m[0]).filter(x => x === k ? cb.checked : String(S()[key]).split(',').includes(x));
+                        if (!now.length) { cb.checked = true; flash('Keep at least one method checked.'); return; }
+                        S()[key] = now.join(','); build();
+                    });
+                    lab.append(cb, label); wrap.appendChild(lab);
+                });
+            });
+            $('std-hint').textContent = state.mode === 'worksheet'
+                ? 'Pick the standards to practice and how many problems for each. 4.CA.1 and 4.CA.2 get computation problems with blank box models, T-charts, partial products or quotients, and standard algorithm space. Other standards get practice questions.'
+                : state.mode === 'lesson'
                 ? 'Pick one standard. You get a full timed lesson for the math block (teacher guide), a Lesson Practice page, and a Small Group Practice page. New version makes fresh problems.'
                 : state.mode === 'morning'
                 ? 'Pick the standards to spiral. Each day mixes questions from different standards, and every standard comes back during the week.'
@@ -2288,6 +2588,7 @@
             if (state.mode === 'exit') { renderTickets(sections); return; }
             if (state.mode === 'morning') { renderMorning(state.built.days); return; }
             if (state.mode === 'lesson') { renderLesson(state.built.lesson); return; }
+            if (state.mode === 'worksheet') { renderWorksheet(sections); return; }
 
             const top = el('div');
             const head = el('div', 't-head');
@@ -2392,6 +2693,10 @@
             $('btn-print-ws').addEventListener('click', () => { document.body.classList.add('print-worksheet'); window.print(); document.body.classList.remove('print-worksheet'); });
             window.addEventListener('afterprint', () => document.body.classList.remove('print-worksheet'));
             bindField('f-block', 'block', 'change');
+            ['f-rem', 'f-twoways', 'f-words'].forEach(id => $(id).addEventListener('change', e => {
+                S()[{ 'f-rem': 'remainders', 'f-twoways': 'twoWays', 'f-words': 'words' }[id]] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+                build();
+            }));
             const loadCode = () => loadFullCode($('f-code').value);
             $('btn-load').addEventListener('click', loadCode);
             $('f-code').addEventListener('keydown', e => { if (e.key === 'Enter') loadCode(); });
