@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CFA Read Aloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ABeeZee&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#0f7c80; --teal-dark:#0a5457; --teal-soft:#e3f3f3;
+    --gold:#e3a81c; --gold-soft:#fff4d6;
+    --ink:#1d2a2b; --muted:#5b6b6c; --bg:#f6fafa; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"ABeeZee",Verdana,serif;font-size:20px;line-height:1.5}
+  header{background:var(--teal-dark);color:#fff;padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    border-bottom:5px solid var(--gold)}
+  header h1{margin:0;font-size:20px;font-weight:normal}
+  header .star{color:var(--gold)}
+  .settings{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15px}
+  .settings select,.settings input{font-family:inherit;font-size:14px}
+  .dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;padding:14px 16px 0}
+  .dot{min-width:42px;height:42px;border-radius:21px;border:2px solid var(--teal);
+    background:#fff;color:var(--teal);font-family:inherit;font-size:16px;cursor:pointer;padding:0 10px}
+  .dot.on{background:var(--teal);color:#fff}
+  main{max-width:860px;margin:0 auto;padding:16px}
+  .card{background:var(--card);border-radius:18px;padding:22px 24px;
+    box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:8px solid var(--teal)}
+  .section{color:var(--teal-dark);font-size:17px;margin-bottom:6px;letter-spacing:.3px}
+  .qnum{display:inline-block;background:var(--gold);color:var(--ink);border-radius:12px;
+    padding:2px 14px;font-size:18px;margin-bottom:12px}
+  .part{padding:10px 14px;border-radius:12px;margin:6px 0;cursor:pointer;
+    border:2px solid transparent;transition:background .15s}
+  .part:hover{background:var(--teal-soft)}
+  .part.reading{background:var(--gold-soft);border-color:var(--gold)}
+  .part.stem{font-size:24px}
+  .choice{display:flex;gap:14px;align-items:baseline;font-size:22px}
+  .letter{flex:0 0 38px;height:38px;border-radius:19px;border:2px solid var(--teal);
+    display:flex;align-items:center;justify-content:center;color:var(--teal);font-size:18px}
+  .formula{background:var(--teal-soft);font-size:21px}
+  .blank{font-size:22px;color:var(--ink)}
+  .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  button.big{font-family:inherit;font-size:20px;border:none;border-radius:14px;
+    padding:14px 22px;cursor:pointer;display:flex;align-items:center;gap:8px}
+  .read{background:var(--teal);color:#fff;font-size:24px !important;padding:16px 30px !important}
+  .read:hover{background:var(--teal-dark)}
+  .stop{background:#fff;color:var(--teal-dark);border:2px solid var(--teal) !important}
+  .nav{background:var(--gold);color:var(--ink)}
+  .nav:disabled{opacity:.35;cursor:default}
+  .hint{text-align:center;color:var(--muted);font-size:15px;margin-top:14px}
+  .paper{text-align:center;color:var(--teal-dark);font-size:17px;margin-top:10px}
+  @media (max-width:600px){
+    body{font-size:18px}
+    .part.stem{font-size:21px}.choice{font-size:19px}
+    button.big{font-size:18px;padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="star">&#9733;</span> 4.M.4 Week 1 CFA: Read Aloud</h1>
+  <div class="settings">
+    <label>Speed
+      <select id="rate">
+        <option value="0.7">Slow</option>
+        <option value="0.85" selected>Medium</option>
+        <option value="1">Normal</option>
+      </select>
+    </label>
+    <label>Voice <select id="voice"></select></label>
+    <label><input type="checkbox" id="auto"> Read on new question</label>
+  </div>
+</header>
+
+<div class="dots" id="dots"></div>
+
+<main>
+  <div class="card" id="card"></div>
+  <div class="controls">
+    <button class="big nav" id="prev">&#9664; Back</button>
+    <button class="big read" id="readAll">&#128264; Read to Me</button>
+    <button class="big stop" id="stop">&#9632; Stop</button>
+    <button class="big nav" id="next">Next &#9654;</button>
+  </div>
+  <p id="warn" style="display:none;text-align:center;background:#fff4d6;border:2px solid #e3a81c;border-radius:12px;padding:10px 14px;font-size:16px">
+    No sound? Download this file and open it in Chrome (not inside a preview window). Check that the volume is up and headphones are plugged in, then press Read to Me again.
+  </p>
+  <p class="paper">Write your answers on your paper test.</p>
+  <p class="hint">Tap any line to hear just that line.</p>
+</main>
+
+<script>
+// t = what is shown, s = what is spoken (if different)
+const slides = [
+  { dot:"Start", label:"Directions", parts:[
+    {cls:"stem", t:"Learning Target 2: Apply the area and perimeter formulas for rectangles to solve real-world problems."},
+    {cls:"formula", t:"USE THESE FORMULAS: Area Units Sq = length × width;  Perimeter = L + L + W + W",
+      s:"Use these formulas. Area, in square units, equals length times width. Perimeter equals length plus length plus width plus width."},
+    {t:"Directions: Read each problem carefully. Show your work when asked. Include the correct units. Circle your answer."}
+  ]},
+  { dot:"1", num:1, section:"Part A: Multiple Choice", parts:[
+    {cls:"stem", t:"A rectangular patio is 9 feet long and 6 feet wide. What is its area?", s:"Number 1. A rectangular patio is 9 feet long and 6 feet wide. What is its area?"},
+    {L:"A", t:"15 square feet"},{L:"B", t:"30 square feet"},{L:"C", t:"54 square feet"},{L:"D", t:"108 square feet"}
+  ]},
+  { dot:"2", num:2, section:"Part A: Multiple Choice", parts:[
+    {cls:"stem", t:"A rectangular picture frame is 11 inches long and 4 inches wide. What is its perimeter?", s:"Number 2. A rectangular picture frame is 11 inches long and 4 inches wide. What is its perimeter?"},
+    {L:"A", t:"15 inches"},{L:"B", t:"30 inches"},{L:"C", t:"44 inches"},{L:"D", t:"60 inches"}
+  ]},
+  { dot:"3", num:3, section:"Part A: Multiple Choice", parts:[
+    {cls:"stem", t:"A rectangle has a perimeter of 46 centimeters. One side is 14 centimeters long. What are the side lengths and the area?", s:"Number 3. A rectangle has a perimeter of 46 centimeters. One side is 14 centimeters long. What are the side lengths and the area?"},
+    {L:"A", t:"14 cm and 9 cm; area 126 cm²", s:"14 centimeters and 9 centimeters. Area, 126 square centimeters."},
+    {L:"B", t:"14 cm and 18 cm; area 252 cm²", s:"14 centimeters and 18 centimeters. Area, 252 square centimeters."},
+    {L:"C", t:"14 cm and 23 cm; area 322 cm²", s:"14 centimeters and 23 centimeters. Area, 322 square centimeters."},
+    {L:"D", t:"14 cm and 4 cm; area 56 cm²", s:"14 centimeters and 4 centimeters. Area, 56 square centimeters."}
+  ]},
+  { dot:"4", num:4, section:"Part A: Multiple Choice", parts:[
+    {cls:"stem", t:"Which pair of dimensions could make a rectangle with an area of 48 square inches?", s:"Number 4. Which pair of dimensions could make a rectangle with an area of 48 square inches?"},
+    {L:"A", t:"5 in. by 9 in.", s:"5 inches by 9 inches."},
+    {L:"B", t:"6 in. by 8 in.", s:"6 inches by 8 inches."},
+    {L:"C", t:"7 in. by 7 in.", s:"7 inches by 7 inches."},
+    {L:"D", t:"4 in. by 10 in.", s:"4 inches by 10 inches."}
+  ]},
+  { dot:"5", num:5, parts:[
+    {cls:"stem", t:"A rectangular classroom rug has an area of 96 square feet. Its length is 12 feet. Find the width and perimeter.", s:"Number 5. A rectangular classroom rug has an area of 96 square feet. Its length is 12 feet. Find the width and perimeter."},
+    {cls:"blank", t:"Width: ____________", s:"Width: blank."},
+    {cls:"blank", t:"Perimeter: ____________", s:"Perimeter: blank."}
+  ]},
+  { dot:"6", num:6, parts:[
+    {cls:"stem", t:"A rectangular garden has a perimeter of 58 meters. Its length is 17 meters. Find the width and area.", s:"Number 6. A rectangular garden has a perimeter of 58 meters. Its length is 17 meters. Find the width and area."},
+    {cls:"blank", t:"Width: ____________", s:"Width: blank."},
+    {cls:"blank", t:"Area: ____________", s:"Area: blank."}
+  ]},
+  { dot:"7", num:7, parts:[
+    {cls:"stem", t:"A rectangle has an area of 72 square centimeters. Write two different pairs of whole-number dimensions that could make this area. Find the perimeter of each rectangle.", s:"Number 7. A rectangle has an area of 72 square centimeters. Write two different pairs of whole number dimensions that could make this area. Find the perimeter of each rectangle."},
+    {cls:"blank", t:"Pair 1: ____ cm by ____ cm   Perimeter: ____ cm", s:"Pair 1: blank centimeters by blank centimeters. Perimeter: blank centimeters."},
+    {cls:"blank", t:"Pair 2: ____ cm by ____ cm   Perimeter: ____ cm", s:"Pair 2: blank centimeters by blank centimeters. Perimeter: blank centimeters."}
+  ]},
+  { dot:"8", num:8, parts:[
+    {cls:"stem", t:"A rectangular tabletop has an area of 63 square inches. Its length is 9 inches. Find the missing width and the perimeter.", s:"Number 8. A rectangular tabletop has an area of 63 square inches. Its length is 9 inches. Find the missing width and the perimeter."},
+    {cls:"blank", t:"Width: ____________", s:"Width: blank."},
+    {cls:"blank", t:"Perimeter: ____________", s:"Perimeter: blank."}
+  ]},
+  { dot:"11", num:11, section:"Spiral Success", parts:[
+    {t:"Spiral success: show your work and perpendicular chart or T chart."},
+    {cls:"stem", t:"2505 / 3 = ____________", s:"Number 11. 2,505 divided by 3 equals blank."}
+  ]},
+  { dot:"12", num:12, section:"Spiral Success", parts:[
+    {t:"Spiral success: show your work and perpendicular chart or T chart."},
+    {cls:"stem", t:"Mrs. White is setting up a STEM challenge for her students where they create boats. She has 403 straws to give to each group and there are 9 groups. If she divides the straws equally, how many straws will each group get? How many straws will remain?",
+      s:"Number 12. Mrs. White is setting up a stem challenge for her students where they create boats. She has 403 straws to give to each group and there are 9 groups. If she divides the straws equally, how many straws will each group get? How many straws will remain?"}
+  ]}
+];
+
+const synth = window.speechSynthesis;
+let cur = 0, voices = [], runId = 0;
+const $ = id => document.getElementById(id);
+
+function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+function spoken(p){
+  if (p.s) return p.s;
+  if (p.L) return "Letter " + p.L + ". " + p.t;
+  return p.t;
+}
+function spokenFor(p){ return p.L && p.s ? "Letter " + p.L + ". " + p.s : spoken(p); }
+
+function render(){
+  const s = slides[cur];
+  let h = "";
+  if (s.section) h += `<div class="section">${s.section}</div>`;
+  if (s.num) h += `<div class="qnum">Question ${s.num}</div>`;
+  else h += `<div class="qnum">${s.label}</div>`;
+  s.parts.forEach((p,i)=>{
+    if (p.L) h += `<div class="part choice" data-i="${i}"><span class="letter">${p.L}</span><span>${p.t}</span></div>`;
+    else h += `<div class="part ${p.cls||""}" data-i="${i}">${p.t}</div>`;
+  });
+  $("card").innerHTML = h;
+  document.querySelectorAll(".part").forEach(el=>{
+    el.onclick = () => speak([+el.dataset.i]);
+  });
+  document.querySelectorAll(".dot").forEach((d,i)=>d.classList.toggle("on", i===cur));
+  $("prev").disabled = cur===0;
+  $("next").disabled = cur===slides.length-1;
+  window.scrollTo(0,0);
+}
+
+function clearHL(){ document.querySelectorAll(".part.reading").forEach(e=>e.classList.remove("reading")); }
+
+function stop(){ runId++; synth.cancel(); clearHL(); }
+
+function speak(list){
+  stop();
+  const my = runId;
+  const parts = slides[cur].parts;
+  let k = 0;
+  const step = () => {
+    if (my !== runId) return;
+    clearHL();
+    if (k >= list.length) return;
+    const i = list[k++];
+    const el = document.querySelector(`.part[data-i="${i}"]`);
+    if (el) el.classList.add("reading");
+    const u = new SpeechSynthesisUtterance(spokenFor(parts[i]));
+    u.rate = parseFloat($("rate").value);
+    const v = voices.find(v=>v.name===$("voice").value);
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+    let started = false;
+    u.onstart = () => { started = true; $("warn").style.display = "none"; };
+    u.onend = () => setTimeout(step, 450);
+    u.onerror = (e) => {
+      if (e.error === "interrupted" || e.error === "canceled") return;
+      showWarn();
+      if (my===runId) setTimeout(step, 100);
+    };
+    synth.resume();
+    synth.speak(u);
+    setTimeout(()=>{ if (my===runId && !started && !synth.speaking) showWarn(); }, 2500);
+  };
+  setTimeout(step, 80);
+}
+
+function readAll(){ speak(slides[cur].parts.map((_,i)=>i)); }
+
+function go(n){
+  if (n<0 || n>=slides.length) return;
+  stop(); cur = n; render();
+  if ($("auto").checked) readAll();
+}
+
+function loadVoices(){
+  const all = synth.getVoices();
+  voices = all.filter(v=>/^en/i.test(v.lang));
+  if (!voices.length) voices = all;
+  const sel = $("voice"), saved = load("cfaVoice");
+  sel.innerHTML = `<option value="">Default voice</option>` +
+    voices.map(v=>`<option value="${v.name}">${v.name.replace(/Microsoft |Google /,"")}</option>`).join("");
+  const pick = voices.find(v=>v.name===saved)
+    || voices.find(v=>/Google US English/i.test(v.name))
+    || voices.find(v=>/en-US/i.test(v.lang))
+    || voices[0];
+  if (pick) sel.value = pick.name;
+}
+
+// build progress dots
+$("dots").innerHTML = slides.map((s,i)=>`<button class="dot" data-n="${i}">${s.dot}</button>`).join("");
+document.querySelectorAll(".dot").forEach(d=> d.onclick = () => go(+d.dataset.n));
+
+$("prev").onclick = () => go(cur-1);
+$("next").onclick = () => go(cur+1);
+$("readAll").onclick = readAll;
+$("stop").onclick = stop;
+$("voice").onchange = e => store("cfaVoice", e.target.value);
+$("rate").onchange = e => store("cfaRate", e.target.value);
+$("auto").onchange = e => store("cfaAuto", e.target.checked ? "1" : "0");
+const r = load("cfaRate"); if (r) $("rate").value = r;
+if (load("cfaAuto")==="1") $("auto").checked = true;
+
+document.addEventListener("keydown", e=>{
+  if (e.target.tagName==="SELECT" || e.target.tagName==="INPUT") return;
+  if (e.key==="ArrowRight") go(cur+1);
+  else if (e.key==="ArrowLeft") go(cur-1);
+  else if (e.key===" ") { e.preventDefault(); synth.speaking ? stop() : readAll(); }
+});
+
+function showWarn(){ $("warn").style.display = "block"; }
+
+if (!synth) {
+  $("card").innerHTML = "<p>Sorry, this browser can't read aloud. Please try Chrome.</p>";
+} else {
+  loadVoices();
+  synth.onvoiceschanged = loadVoices;
+  // some Chromebooks load voices slowly; keep checking for a few seconds
+  let tries = 0;
+  const poll = setInterval(()=>{
+    if (synth.getVoices().length && $("voice").options.length < 2) loadVoices();
+    if (++tries > 20 || $("voice").options.length > 1) clearInterval(poll);
+  }, 250);
+  render();
+}
+</script>
+</body>
+</html>
