@@ -290,6 +290,14 @@
                 </select>
                 <p class="hint">Times for each part scale to the block. Tier 2 small groups are about a quarter of the block.</p>
             </div>
+            <div class="field lesson-only" id="f-tstruct-wrap">
+                <label for="f-tstruct">Text structure to teach (4.RC.7)</label>
+                <select id="f-tstruct">
+                    <option value="any">All structures (overview lesson)</option><option value="compare">Compare/Contrast</option><option value="chronological">Chronological</option>
+                    <option value="sequential">Sequential</option><option value="problem">Problem/Solution</option><option value="cause">Cause and Effect</option>
+                </select>
+                <p class="hint">The mini-lesson, signal words, organizer, both texts, and the practice questions all match the structure you pick.</p>
+            </div>
             <div class="field ext-only">
                 <label for="f-exttasks">Extension tasks per passage</label>
                 <select id="f-exttasks">
@@ -3685,7 +3693,7 @@ const STANDARDS = [
         const CFA_MAX_STANDARDS = 2;
         // Question bank version. Anything tagged added: N is left out of tests whose code says bank < N,
         // so a code printed before new passages were added still loads the exact same test.
-        const CURRENT_BANK = 1;
+        const CURRENT_BANK = 2;
         const WR_MAX = 7;
 
         const MODE_DEFAULTS = {
@@ -3714,7 +3722,7 @@ const STANDARDS = [
                 defaultCounts: { mc: 3, wr: 1, ab: 1 }
             },
             lesson: {
-                title: 'Lesson', sub: '', block: '120',
+                title: 'Lesson', sub: '', block: '120', tstruct: 'any',
                 genre: 'auto', rigor: 'mix', newPage: true, score: false, bank: CURRENT_BANK,
                 sel: { '4.RC.1': { mc: 6, wr: 1 } },
                 defaultCounts: { mc: 6, wr: 1 }
@@ -3792,6 +3800,244 @@ const STANDARDS = [
             const genre = PASSAGES[std].find(p => p.id === pid).genre;
             wr.forEach(w => WRITTEN_QUESTION_POOLS[std].push({ ...w, genre, p: pid, added: 1 }));
             ab.forEach(x => (PART_AB[pid] = PART_AB[pid] || []).push({ ...x, added: 1 }));
+        });
+        // Bank 2: more text structure passages, so each structure in the Lesson dropdown has two texts
+        const BANK2_PASSAGES = [
+{ id: 'wright-brothers', std: '4.RC.7', genre: 'nonfiction', structure: 'chronological', title: "Informational Text: The Wright Brothers Take Flight", text: [
+    "Today, airplanes carry millions of people around the world every day. But just over one hundred years ago, no one had ever flown an airplane. Two brothers from Dayton, Ohio, changed that. Here is the story of how Wilbur and Orville Wright learned to fly.",
+    "In 1878, when Wilbur was eleven and Orville was seven, their father brought home a toy helicopter. It was made of cork, bamboo, and paper, and a rubber band made it spin into the air. The boys played with it until it broke, and then they built their own copies.",
+    "+As young men, the brothers opened a print shop. Later, in 1892, they opened a bicycle shop where they sold and repaired bikes. Building bicycles taught them how to work with light, strong parts and how to keep a rider balanced.",
+    "In 1899, the brothers began studying flight seriously. They read everything they could find about birds and gliders. They noticed that birds twist the tips of their wings to turn and balance. The brothers built a kite with wings that could twist the same way.",
+    "Next, they needed a place with strong, steady winds and soft sand for landings. In 1900, they traveled to Kitty Hawk, North Carolina, to test their first glider. Over the next two summers, they returned with bigger gliders and made hundreds of test flights.",
+    "+Their 1901 glider did not lift as well as they expected. Instead of giving up, the brothers built a small wind tunnel in their bike shop and tested about two hundred different wing shapes. Their new measurements helped them build a much better glider in 1902.",
+    "After that, the brothers built an airplane with an engine and two propellers. They named it the Flyer. On December 17, 1903, Orville lay on the lower wing and took off into a strong wind. The Flyer stayed in the air for 12 seconds and traveled 120 feet. It was the first successful flight of a powered airplane.",
+    "+The brothers took turns flying three more times that day. On the last flight, Wilbur flew 852 feet in 59 seconds. Then a strong gust of wind flipped the Flyer over, and it was too damaged to fly again.",
+    "In the years that followed, the brothers kept improving their airplanes. By 1905, they could fly in circles and stay in the air for more than half an hour. In 1908 and 1909, they amazed crowds in France and the United States with their flights.",
+    "+Today, the 1903 Flyer hangs in the National Air and Space Museum in Washington, D.C. It reminds visitors that a big change can begin with a small toy and two curious kids."
+  ],
+  mc: [
+    { rigor: 'basic', q: "In 'The Wright Brothers Take Flight', what did the brothers' father bring home in 1878?", c: "A toy helicopter", d: ["A bicycle", "A kite", "A glider"] },
+    { rigor: 'basic', q: "According to 'The Wright Brothers Take Flight', where did the brothers test their gliders?", c: "Kitty Hawk, North Carolina", d: ["Dayton, Ohio", "Washington, D.C.", "Paris, France"] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'The Wright Brothers Take Flight'?", c: "Chronological (time order)", d: ["Compare and contrast", "Problem and solution", "Cause and effect"] },
+    { rigor: 'on-grade', q: "Which detail BEST shows that 'The Wright Brothers Take Flight' is organized in time order?", c: "It uses dates such as 1878, 1899, 1900, and 1903.", d: ["It compares airplanes with birds.", "It explains why the wind was strong at Kitty Hawk.", "It describes the parts of a toy helicopter."] },
+    { rigor: 'advanced', q: "In 'The Wright Brothers Take Flight', which event happened right AFTER the brothers tested gliders at Kitty Hawk?", c: "They built an airplane with an engine and named it the Flyer.", d: ["Their father brought home a toy helicopter.", "They built a kite with wings that could twist.", "They began studying how birds fly."] },
+    { rigor: 'advanced', q: "Why does the author begin 'The Wright Brothers Take Flight' with a paragraph about airplanes today before telling the events in order?", c: "To show the reader why the brothers' story is important", d: ["To explain the steps for building an airplane", "To compare airplanes with bicycles", "To list the problems the brothers faced"] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "List THREE events from 'The Wright Brothers Take Flight' in the order they happened. Include the year for each.", key: "Any three in order: 1878 toy helicopter; 1899 began studying flight and built a twisting-wing kite; 1900 first glider at Kitty Hawk; December 17, 1903 first powered flight (12 seconds, 120 feet); 1905 flying in circles for over half an hour; 1908 and 1909 flights in France and the United States." },
+    { rigor: 'on-grade', q: "How do the dates and time words (Next, After that, In the years that followed) help a reader understand 'The Wright Brothers Take Flight'?", key: "They show the order of events and how much time passed, so readers can follow how the brothers' work built up over many years, from a toy in 1878 to the first flight in 1903." },
+    { rigor: 'advanced', q: "Chronological texts and sequential texts both use order. Explain why 'The Wright Brothers Take Flight' is chronological and not a set of steps to follow.", key: "It tells true events that happened at certain times in history (dates from 1878 to 1909). It is not directions a reader repeats. A sequential text gives steps in a process that can happen again and again." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "According to 'The Wright Brothers Take Flight', what gave the brothers the idea for wings that twist?", c: "Watching how birds turn and balance", d: ["Riding bicycles in Dayton", "Reading about engines", "Playing with a rubber band"],
+      bc: "They noticed that birds twist the tips of their wings to turn and balance.", bd: ["The Flyer stayed in the air for 12 seconds and traveled 120 feet.", "In 1900, they traveled to Kitty Hawk, North Carolina, to test their first glider.", "The boys played with it until it broke, and then they built their own copies."] },
+    { rigor: 'on-grade', q: "Why did the brothers choose Kitty Hawk for their tests?", c: "It had strong, steady winds and soft sand for landings.", d: ["It was close to their bicycle shop.", "Their father lived there.", "It had a museum about airplanes."],
+      bc: "Next, they needed a place with strong, steady winds and soft sand for landings.", bd: ["In 1899, the brothers began studying flight seriously.", "By 1905, they could fly in circles and stay in the air for more than half an hour.", "It was made of cork, bamboo, and paper, and a rubber band made it spin into the air."] },
+    { rigor: 'advanced', q: "What can the reader infer about the Wright brothers from the order of events?", c: "They kept working on flight for years before they succeeded.", d: ["They learned to fly in a single day.", "They gave up after their first glider.", "They only cared about bicycles."],
+      bc: "Over the next two summers, they returned with bigger gliders and made hundreds of test flights.", bd: ["Two brothers from Dayton, Ohio, changed that.", "They named it the Flyer.", "Today, airplanes carry millions of people around the world every day."] },
+  ],
+  ctx: [
+    { rigor: 'basic', sentence: "In 1899, the brothers began studying flight seriously.", word: "seriously", c: "with careful, real effort", d: ["as a joke", "very quickly", "without trying"], clue: "They read everything they could find about birds and gliders." },
+    { rigor: 'on-grade', sentence: "It was the first successful flight of a powered airplane.", word: "powered", c: "run by an engine", d: ["pulled by a kite", "pushed by people", "made of paper"], clue: "an airplane with an engine and two propellers" },
+  ] },
+
+{ id: 'lincoln-indiana', std: '4.RC.7', genre: 'nonfiction', level: 'basic', structure: 'chronological', title: "Informational Text: Abraham Lincoln's Indiana Years", text: [
+    "Abraham Lincoln is known as the sixteenth president of the United States. Many people know that he grew up in a log cabin. Fewer people know that he spent fourteen of his most important years in Indiana. Let's follow his life from the beginning.",
+    "Abraham Lincoln was born on February 12, 1809, in a one-room log cabin in Kentucky. His parents, Thomas and Nancy Lincoln, were farmers. He had an older sister named Sarah.",
+    "+Life in Kentucky was hard. Thomas Lincoln had trouble proving that he owned his land, so he decided to look for a new home across the Ohio River.",
+    "In December 1816, when Abraham was seven years old, the family moved to southern Indiana. That same month, Indiana became the nineteenth state. The Lincolns settled near Little Pigeon Creek, where thick forests covered the land. Young Abraham helped his father cut down trees and build a new cabin.",
+    "Two years later, in 1818, a terrible sickness spread through the area. Abraham's mother, Nancy, became sick and died. Abraham was only nine years old, and the family missed her deeply.",
+    "+For about a year, Abraham's sister Sarah cooked and cleaned for the family. The cabin was dirty, and the children were often hungry and sad.",
+    "In 1819, Thomas Lincoln married a widow named Sarah Bush Johnston. She brought her three children, along with furniture and books, to the cabin. She encouraged Abraham to read and learn, and he loved her very much.",
+    "+Abraham went to school for less than one year in all. Still, he taught himself by reading every book he could borrow. He read books such as Aesop's Fables and Robinson Crusoe, often by the light of the fire after a long day of work.",
+    "In 1828, when he was nineteen, Abraham took a flatboat full of goods down the Ohio and Mississippi Rivers to New Orleans. Then, in March 1830, when he was twenty-one, the Lincoln family moved west to Illinois. Thirty-one years later, in 1861, Abraham Lincoln became president.",
+    "+Lincoln later wrote about Indiana, \"There I grew up.\" Today, visitors can see where his family's farm stood at the Lincoln Boyhood National Memorial in Lincoln City, Indiana. Nancy Lincoln's grave is there, too."
+  ],
+  mc: [
+    { rigor: 'basic', q: "According to 'Abraham Lincoln's Indiana Years', where was Lincoln born?", c: "In a log cabin in Kentucky", d: ["In a log cabin in Indiana", "In a house in Illinois", "On a flatboat in New Orleans"] },
+    { rigor: 'basic', q: "In 'Abraham Lincoln's Indiana Years', how old was Abraham when his family moved to Indiana?", c: "Seven", d: ["Nine", "Nineteen", "Twenty-one"] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'Abraham Lincoln's Indiana Years'?", c: "Chronological (time order)", d: ["Compare and contrast", "Problem and solution", "Cause and effect"] },
+    { rigor: 'on-grade', q: "In 'Abraham Lincoln's Indiana Years', which event happened right after Nancy Lincoln died?", c: "Thomas Lincoln married Sarah Bush Johnston.", d: ["Indiana became the nineteenth state.", "The family moved to Illinois.", "Abraham became president."] },
+    { rigor: 'advanced', q: "Why does the author of 'Abraham Lincoln's Indiana Years' give Abraham's age along with many of the dates?", c: "To help readers see how he grew from a boy to a young man", d: ["To compare him with his sister", "To explain what caused the sickness", "To show that he was the oldest child"] },
+    { rigor: 'advanced', q: "According to 'Abraham Lincoln's Indiana Years', how many years passed between the family's move to Illinois and Lincoln becoming president?", c: "Thirty-one years", d: ["Fourteen years", "Twenty-one years", "Nine years"] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "Put these events from 'Abraham Lincoln's Indiana Years' in order and write the year for each: Lincoln becomes president, Lincoln is born in Kentucky, the family moves to Indiana, the family moves to Illinois.", key: "1809 born in Kentucky; 1816 moved to Indiana; 1830 moved to Illinois; 1861 became president." },
+    { rigor: 'on-grade', q: "How did Abraham Lincoln's life change after his stepmother came to live with the family? Use a date or time words from the text.", key: "In 1819 Sarah Bush Johnston married Thomas and brought her children, furniture, and books; she encouraged Abraham to read and learn, and he loved her. The family was no longer alone after Nancy died in 1818." },
+    { rigor: 'advanced', q: "The author could have organized 'Abraham Lincoln's Indiana Years' by topics, such as his family, his chores, and his reading. Why is time order a better choice?", key: "The article shows how Lincoln's life changed over time, from his birth to his move to Illinois and later becoming president. Time order lets readers follow how one event led to the next and how he grew up." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "What did young Abraham do after his family moved to Indiana?", c: "He helped cut down trees and build a cabin.", d: ["He went to school every day.", "He worked in a bicycle shop.", "He ran for president."],
+      bc: "Young Abraham helped his father cut down trees and build a new cabin.", bd: ["His parents, Thomas and Nancy Lincoln, were farmers.", "Abraham Lincoln is known as the sixteenth president of the United States.", "Thirty-one years later, in 1861, Abraham Lincoln became president."] },
+    { rigor: 'on-grade', q: "How did Sarah Bush Johnston help Abraham?", c: "She encouraged him to read and learn.", d: ["She taught him to build flatboats.", "She moved the family to Illinois.", "She cleared the forest."],
+      bc: "She encouraged Abraham to read and learn, and he loved her very much.", bd: ["Abraham's mother, Nancy, became sick and died.", "The Lincolns settled near Little Pigeon Creek, where thick forests covered the land.", "He had an older sister named Sarah."] },
+    { rigor: 'advanced', q: "Which conclusion is BEST supported by the order of events?", c: "Lincoln grew from a young boy into a man while living in Indiana.", d: ["Lincoln spent most of his childhood in Kentucky.", "Lincoln became president while living in Indiana.", "Lincoln moved to Indiana after he became president."],
+      bc: "Then, in March 1830, when he was twenty-one, the Lincoln family moved west to Illinois.", bd: ["His parents, Thomas and Nancy Lincoln, were farmers.", "That same month, Indiana became the nineteenth state.", "He had an older sister named Sarah."] },
+  ],
+  ctx: [
+    { rigor: 'basic', sentence: "The Lincolns settled near Little Pigeon Creek, where thick forests covered the land.", word: "settled", c: "made a new home", d: ["went on a trip", "swam in a creek", "planted a garden"], clue: "the family moved to southern Indiana; build a new cabin" },
+    { rigor: 'on-grade', sentence: "She encouraged Abraham to read and learn, and he loved her very much.", word: "encouraged", c: "gave support and helped him want to", d: ["stopped", "punished", "ignored"], clue: "she brought books; he loved her very much" },
+  ] },
+
+{ id: 'maple-syrup', std: '4.RC.7', genre: 'nonfiction', structure: 'sequential', title: "Informational Text: How Maple Syrup Is Made", text: [
+    "Maple syrup tastes sweet on pancakes, but it does not start out sweet and sticky. It begins as a clear, watery liquid inside a tree. Turning that liquid into syrup takes several steps.",
+    "First, farmers choose the right trees. Sugar maples work best because their sap has the most sugar. A tree must be about 10 inches wide, or about 40 years old, before it is ready to be tapped.",
+    "+Native American people were the first to make maple sugar. They taught early settlers how to collect sap and cook it down.",
+    "Next, farmers wait for the right weather. Sap flows best in late winter or early spring, when nights are below freezing and days are above freezing. These changes in temperature push the sap up and down inside the tree.",
+    "Then it is time to tap the tree. A farmer drills a small hole about two inches deep into the trunk and gently taps in a spout. Sap drips out of the spout into a bucket or into plastic tubing that carries it to a big tank.",
+    "+Tapping does not hurt a healthy tree. Each tree gives only a small part of its sap, and the hole heals over within a year or two.",
+    "After the sap is collected, it must be boiled. Sap is mostly water, with only a tiny bit of sugar. In a building called a sugarhouse, the sap is poured into a long, flat pan called an evaporator. A fire underneath boils the sap, and the water rises away as steam.",
+    "+It takes about 40 gallons of sap to make just 1 gallon of syrup. That is why sugarhouses fill with clouds of sweet-smelling steam for hours at a time.",
+    "Finally, the syrup is finished. When the boiling sap reaches 219 degrees Fahrenheit, it has become thick, golden syrup. The farmer filters it to remove any grit and pours it into bottles while it is still hot.",
+    "+Many families in Indiana and other northern states visit sugarhouses in early spring to watch these steps up close. Then they go home and enjoy the syrup on a big stack of pancakes."
+  ],
+  mc: [
+    { rigor: 'basic', q: "According to 'How Maple Syrup Is Made', what is the FIRST step?", c: "Choosing the right trees", d: ["Boiling the sap", "Drilling a hole", "Filtering the syrup"] },
+    { rigor: 'basic', q: "In 'How Maple Syrup Is Made', what is an evaporator?", c: "A long, flat pan used to boil sap", d: ["A spout tapped into a tree", "A bucket that catches sap", "A bottle for finished syrup"] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'How Maple Syrup Is Made'?", c: "Sequence (steps in a process)", d: ["Compare and contrast", "Problem and solution", "Cause and effect"] },
+    { rigor: 'on-grade', q: "Which signal words in 'How Maple Syrup Is Made' show the order of the steps?", c: "First, Next, Then, After, and Finally", d: ["Both, also, and In contrast", "Because, so, and As a result", "The problem is and One solution"] },
+    { rigor: 'advanced', q: "In 'How Maple Syrup Is Made', what would happen if a farmer skipped the boiling step?", c: "The sap would stay thin, watery, and only a little sweet.", d: ["The tree would stop making sap.", "The syrup would be too thick to pour.", "The spout would fall out of the tree."] },
+    { rigor: 'advanced', q: "Why is sequence the best structure for 'How Maple Syrup Is Made'?", c: "The steps must happen in a certain order to turn sap into syrup.", d: ["The article compares maple trees with other trees.", "The article tells the life story of one farmer.", "The article explains a problem that farmers argue about."] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "List the steps for making maple syrup in order. Use the signal words from 'How Maple Syrup Is Made.'", key: "First choose the right trees (sugar maples); Next wait for the right weather (freezing nights, warmer days); Then tap the tree with a hole and a spout; After the sap is collected, boil it in an evaporator; Finally, at 219 degrees, filter and bottle the syrup." },
+    { rigor: 'on-grade', q: "Explain why the farmer must wait for the right weather before tapping. Use details from 'How Maple Syrup Is Made.'", key: "Sap flows best in late winter or early spring, when nights are below freezing and days are above freezing; these temperature changes push the sap up and down inside the tree." },
+    { rigor: 'advanced', q: "How is 'How Maple Syrup Is Made' organized differently from a chronological text like a biography? Use examples.", key: "It gives steps in a process that happen the same way every year (First choose trees, Next wait, Then tap, Finally bottle). It is not true events tied to dates in history. A biography tells events with dates from one person's life." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "Why do farmers boil the sap?", c: "To get rid of most of the water", d: ["To kill insects", "To make the tree grow", "To cool it down"],
+      bc: "A fire underneath boils the sap, and the water rises away as steam.", bd: ["Sugar maples work best because their sap has the most sugar.", "Sap drips out of the spout into a bucket or into plastic tubing that carries it to a big tank.", "Maple syrup tastes sweet on pancakes, but it does not start out sweet and sticky."] },
+    { rigor: 'on-grade', q: "How does a farmer know the syrup is finished?", c: "The boiling sap reaches 219 degrees Fahrenheit.", d: ["The sap turns clear.", "The sap drips from the spout.", "The tree stops giving sap."],
+      bc: "When the boiling sap reaches 219 degrees Fahrenheit, it has become thick, golden syrup.", bd: ["Sap is mostly water, with only a tiny bit of sugar.", "Next, farmers wait for the right weather.", "Then it is time to tap the tree."] },
+    { rigor: 'advanced', q: "Why must tapping come before boiling?", c: "The sap has to be collected from the tree before it can be boiled.", d: ["Boiling makes the tree give more sap.", "Tapping is done only in the summer.", "The syrup must be bottled before it is boiled."],
+      bc: "After the sap is collected, it must be boiled.", bd: ["First, farmers choose the right trees.", "These changes in temperature push the sap up and down inside the tree.", "The farmer filters it to remove any grit and pours it into bottles while it is still hot."] },
+  ],
+  ctx: [
+    { rigor: 'on-grade', sentence: "A farmer drills a small hole about two inches deep into the trunk and gently taps in a spout.", word: "spout", c: "a small tube that liquid flows out of", d: ["a kind of bucket", "a tree branch", "a sharp tool"], clue: "Sap drips out of the spout into a bucket" },
+    { rigor: 'advanced', sentence: "The farmer filters it to remove any grit and pours it into bottles while it is still hot.", word: "grit", c: "tiny bits of sand or dirt", d: ["sugar", "steam", "sap"], clue: "filters it to remove" },
+  ] },
+
+{ id: 'gators-crocs', std: '4.RC.7', genre: 'nonfiction', level: 'basic', structure: 'compare', title: "Informational Text: Alligators and Crocodiles", text: [
+    "Alligators and crocodiles look so much alike that many people mix them up. Both are large reptiles with long tails and bumpy, armored skin. However, if you know what to look for, you can tell them apart.",
+    "First, let's look at how they are alike. Both animals have strong jaws and sharp teeth for catching fish, birds, and other prey. Both have eyes and nostrils on the top of their heads, so they can see and breathe while the rest of the body hides underwater.",
+    "+Alligators and crocodiles also start life the same way. Mothers of both kinds lay eggs in nests and guard them. When the babies hatch, they make high squeaking sounds, and the mother helps them reach the water.",
+    "The easiest difference to spot is the shape of the snout. An alligator has a wide, rounded snout shaped like the letter U. In contrast, a crocodile has a long, narrow snout shaped more like the letter V.",
+    "Their teeth are different, too. When an alligator closes its mouth, most of its bottom teeth are hidden. On the other hand, when a crocodile closes its mouth, many of its bottom teeth still show, including a large fourth tooth on each side.",
+    "+Color can also be a clue. Alligators are usually dark gray or almost black. Crocodiles are often a lighter olive green or tan.",
+    "Another difference is where they live. Alligators live mainly in fresh water, such as swamps, lakes, and slow rivers. Crocodiles have special glands on their tongues that remove extra salt, so many of them can live in salty water along coasts.",
+    "+Alligators are found in only two countries: the United States and China. Crocodiles live in warm places all over the world, including Africa, Asia, Australia, and the Americas.",
+    "Southern Florida is the only place in the world where alligators and crocodiles live side by side in the wild. Visitors to Everglades National Park might see both kinds resting on the same muddy bank.",
+    "Alligators and crocodiles are alike in many ways, but their snouts, teeth, and homes are different. The next time you see one at a zoo, look closely. Can you tell which one it is?"
+  ],
+  mc: [
+    { rigor: 'basic', q: "According to 'Alligators and Crocodiles', what shape is an alligator's snout?", c: "A wide U shape", d: ["A narrow V shape", "A long, pointed shape", "A square shape"] },
+    { rigor: 'basic', q: "In 'Alligators and Crocodiles', how are alligators and crocodiles ALIKE?", c: "Both have eyes and nostrils on the top of their heads.", d: ["Both live only in salty water.", "Both have U-shaped snouts.", "Both show their bottom teeth when their mouths are closed."] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'Alligators and Crocodiles'?", c: "Compare and contrast", d: ["Chronological (time order)", "Problem and solution", "Cause and effect"] },
+    { rigor: 'on-grade', q: "Which signal words in 'Alligators and Crocodiles' show a DIFFERENCE?", c: "In contrast and On the other hand", d: ["First and Finally", "Because and As a result", "Both and also"] },
+    { rigor: 'advanced', q: "Why does the author of 'Alligators and Crocodiles' explain how the animals are alike BEFORE explaining the differences?", c: "To show why people mix them up before teaching how to tell them apart", d: ["To explain the steps of how they hatch", "To tell what happened to them over time", "To describe a problem that zoos must solve"] },
+    { rigor: 'advanced', q: "Which detail in 'Alligators and Crocodiles' explains WHY many crocodiles can live in salty water?", c: "Crocodiles have special glands that remove extra salt.", d: ["Crocodiles have long, narrow snouts.", "Crocodiles show their bottom teeth.", "Crocodiles are a lighter color."] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "Tell ONE way alligators and crocodiles are alike and ONE way they are different. Use details from 'Alligators and Crocodiles.'", key: "Alike: large reptiles, long tails, armored skin, strong jaws and sharp teeth, eyes and nostrils on top of the head, lay eggs in nests. Different: U-shaped or V-shaped snout; bottom teeth hidden or showing; fresh water or salty water; dark or lighter color." },
+    { rigor: 'on-grade', q: "Explain how a visitor in the Everglades could tell an alligator from a crocodile. Use TWO differences from the text.", key: "Look at the snout (wide U for an alligator, narrow V for a crocodile) and the teeth (a crocodile's bottom teeth show when its mouth is closed). Color or the kind of water also works." },
+    { rigor: 'advanced', q: "Why is compare and contrast a good structure for 'Alligators and Crocodiles'? Use signal words from the text in your answer.", key: "The author wants to help readers tell two similar animals apart, so showing how they are alike (Both, also) and how they are different (In contrast, On the other hand, Another difference) fits that purpose." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "How do the eyes and nostrils on top of their heads help both animals?", c: "They can see and breathe while hiding underwater.", d: ["They can smell prey from miles away.", "They can see in the dark.", "They can remove salt from water."],
+      bc: "Both have eyes and nostrils on the top of their heads, so they can see and breathe while the rest of the body hides underwater.", bd: ["An alligator has a wide, rounded snout shaped like the letter U.", "Alligators live mainly in fresh water, such as swamps, lakes, and slow rivers.", "Both are large reptiles with long tails and bumpy, armored skin."] },
+    { rigor: 'on-grade', q: "How can you tell a crocodile by its teeth?", c: "Many bottom teeth still show when its mouth is closed.", d: ["All of its teeth are hidden.", "It has no bottom teeth.", "Its teeth are flat and round."],
+      bc: "On the other hand, when a crocodile closes its mouth, many of its bottom teeth still show, including a large fourth tooth on each side.", bd: ["When an alligator closes its mouth, most of its bottom teeth are hidden.", "In contrast, a crocodile has a long, narrow snout shaped more like the letter V.", "Both animals have strong jaws and sharp teeth for catching fish, birds, and other prey."] },
+    { rigor: 'advanced', q: "Why is southern Florida a special place for these animals?", c: "It is the only place where both live side by side in the wild.", d: ["It is the only place where crocodiles live.", "It has no fresh water.", "Its alligators have V-shaped snouts."],
+      bc: "Southern Florida is the only place in the world where alligators and crocodiles live side by side in the wild.", bd: ["Alligators live mainly in fresh water, such as swamps, lakes, and slow rivers.", "The easiest difference to spot is the shape of the snout.", "Their teeth are different, too."] },
+  ],
+  ctx: [
+    { rigor: 'basic', sentence: "Both animals have strong jaws and sharp teeth for catching fish, birds, and other prey.", word: "prey", c: "animals that are hunted for food", d: ["babies", "enemies", "plants"], clue: "catching fish, birds" },
+    { rigor: 'on-grade', sentence: "Crocodiles have special glands on their tongues that remove extra salt, so many of them can live in salty water along coasts.", word: "coasts", c: "land next to the ocean", d: ["mountain tops", "deserts", "caves"], clue: "salty water" },
+  ] },
+
+{ id: 'bald-eagle', std: '4.RC.7', genre: 'nonfiction', level: 'advanced', structure: 'problem', title: "Informational Text: Saving the Bald Eagle", text: [
+    "The bald eagle has been a symbol of the United States since 1782. With its white head and huge wings, it stands for strength and freedom. Yet about sixty years ago, this proud bird was in danger of disappearing from most of the country.",
+    "The problem started with a chemical called DDT. After World War II, farmers sprayed DDT on crops to kill insects. Rain washed the chemical into lakes and rivers, where fish took it into their bodies. When eagles ate the fish, the DDT built up inside the eagles, too.",
+    "+Eagles faced other dangers as well. People cut down the tall trees where eagles built their nests, and some people shot eagles even though it was against the law.",
+    "DDT caused a serious problem for eagle families. It made the shells of eagle eggs thin and weak. When a parent sat on the nest to keep the eggs warm, the shells cracked, and the chicks inside did not survive. By 1963, only about 417 nesting pairs of bald eagles were left in the lower 48 states.",
+    "People worked together to solve the problem. One solution was to stop using DDT. In 1972, the United States government banned DDT for most uses, so the chemical slowly began to disappear from lakes and rivers.",
+    "Another solution was to protect the eagles and their homes. In 1973, Congress passed the Endangered Species Act. This law made it illegal to harm eagles or disturb their nests, and it helped protect the land where they lived.",
+    "+Some states also raised young eagles and released them into the wild. In Indiana, from 1985 to 1989, scientists brought 73 young eagles to Monroe Lake and cared for them until they could fly and hunt on their own.",
+    "As a result of these solutions, eagles slowly made a comeback. Their eggs grew strong again, and more chicks survived. In 2007, the bald eagle was removed from the list of endangered and threatened animals.",
+    "+Today, bald eagles nest across much of Indiana. People often spot them near lakes and rivers in winter, perched in tall trees as they watch for fish.",
+    "The story of the bald eagle shows that people can cause a problem, but people can also solve one. By changing harmful habits and protecting wildlife, Americans helped bring their national bird back from the edge."
+  ],
+  mc: [
+    { rigor: 'basic', q: "According to 'Saving the Bald Eagle', what chemical harmed bald eagles?", c: "DDT", d: ["Salt", "Soap", "Gasoline"] },
+    { rigor: 'basic', q: "In 'Saving the Bald Eagle', what did DDT do to eagle eggs?", c: "It made the shells thin and weak.", d: ["It made the eggs hatch faster.", "It turned the eggs a different color.", "It made the eggs too heavy to carry."] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'Saving the Bald Eagle'?", c: "Problem and solution", d: ["Compare and contrast", "Chronological (time order)", "Sequence (steps in a process)"] },
+    { rigor: 'on-grade', q: "According to 'Saving the Bald Eagle', which TWO solutions helped bald eagles recover?", c: "Banning DDT and passing a law to protect eagles", d: ["Spraying more crops and cutting down trees", "Feeding eagles fish from stores", "Moving all eagles to Florida"] },
+    { rigor: 'advanced', q: "In 'Saving the Bald Eagle', how does the part that begins 'DDT caused a serious problem for eagle families' add to the structure?", c: "It explains exactly how the problem hurt eagles before the solutions are described.", d: ["It describes the solution that saved the eagles.", "It compares eagles with other birds.", "It gives the steps for building a nest."] },
+    { rigor: 'advanced', q: "'Saving the Bald Eagle' also uses cause and effect. Which sentence shows an EFFECT of the solutions?", c: "Their eggs grew strong again, and more chicks survived.", d: ["After World War II, farmers sprayed DDT on crops to kill insects.", "It made the shells of eagle eggs thin and weak.", "The bald eagle has been a symbol of the United States since 1782."] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "What was the problem in 'Saving the Bald Eagle,' and what was ONE solution?", key: "Problem: DDT made eagle eggshells thin, so chicks died and eagles dropped to about 417 nesting pairs in 1963. Solutions: the government banned DDT in 1972; the Endangered Species Act of 1973 protected eagles and their nests." },
+    { rigor: 'on-grade', q: "How do readers know the solutions in 'Saving the Bald Eagle' worked? Use details from the text.", key: "Eagles made a comeback: their eggs grew strong again, more chicks survived, and in 2007 the bald eagle was removed from the endangered and threatened list." },
+    { rigor: 'advanced', q: "'Saving the Bald Eagle' uses words like caused and As a result. Explain why the article is still mainly problem and solution.", key: "The whole article is built around a problem (DDT harming eagles) and the actions people chose to fix it (banning DDT, protecting eagles). Cause and effect explains parts of it, but the solutions people chose organize the whole text." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "How did DDT get into eagles' bodies?", c: "Eagles ate fish that had DDT in them.", d: ["Eagles drank it from farm sprayers.", "Eagles breathed it in from the air.", "Eagles got it from their nests."],
+      bc: "When eagles ate the fish, the DDT built up inside the eagles, too.", bd: ["The bald eagle has been a symbol of the United States since 1782.", "One solution was to stop using DDT.", "With its white head and huge wings, it stands for strength and freedom."] },
+    { rigor: 'on-grade', q: "What did the Endangered Species Act do for eagles?", c: "It made it illegal to harm eagles or disturb their nests.", d: ["It banned DDT on farms.", "It moved eagles to new states.", "It named the eagle a national symbol."],
+      bc: "This law made it illegal to harm eagles or disturb their nests, and it helped protect the land where they lived.", bd: ["In 1972, the United States government banned DDT for most uses, so the chemical slowly began to disappear from lakes and rivers.", "The bald eagle has been a symbol of the United States since 1782.", "By 1963, only about 417 nesting pairs of bald eagles were left in the lower 48 states."] },
+    { rigor: 'advanced', q: "What is the author's main message at the end of the article?", c: "People can cause problems, but they can also solve them.", d: ["Eagles do not need any help from people.", "DDT is still used everywhere today.", "Eagles are more important than fish."],
+      bc: "The story of the bald eagle shows that people can cause a problem, but people can also solve one.", bd: ["The problem started with a chemical called DDT.", "It made the shells of eagle eggs thin and weak.", "Another solution was to protect the eagles and their homes."] },
+  ],
+  ctx: [
+    { rigor: 'on-grade', sentence: "In 1972, the United States government banned DDT for most uses, so the chemical slowly began to disappear from lakes and rivers.", word: "banned", c: "did not allow", d: ["sold", "invented", "sprayed"], clue: "the chemical slowly began to disappear" },
+    { rigor: 'advanced', sentence: "As a result of these solutions, eagles slowly made a comeback.", word: "comeback", c: "a return to being strong and healthy", d: ["a long trip away", "a dangerous fall", "a loud call"], clue: "Their eggs grew strong again, and more chicks survived." },
+  ] },
+
+{ id: 'fall-leaves', std: '4.RC.7', genre: 'nonfiction', level: 'basic', structure: 'cause', title: "Informational Text: Why Do Leaves Change Color?", text: [
+    "Every fall, the trees in Indiana change from green to bright red, orange, and yellow. Then the leaves drop to the ground. Why does this happen? The answer has to do with sunlight, temperature, and a green chemical inside each leaf.",
+    "During spring and summer, leaves are green because they are full of chlorophyll. Chlorophyll is a chemical that helps leaves use sunlight to make food for the tree. Because the tree makes so much chlorophyll, its green color covers up every other color in the leaf.",
+    "+Making food takes a lot of energy and water. On long summer days, a tree's leaves work like tiny food factories from sunrise to sunset.",
+    "In the fall, the days grow shorter and the nights grow cooler. As a result, the tree gets less sunlight and stops making chlorophyll. The green color slowly fades away.",
+    "When the green disappears, colors that were hiding in the leaf all summer begin to show. That is why many leaves turn yellow and orange. These colors were there the whole time, but the green covered them up.",
+    "Some leaves, such as those on many maple trees, turn bright red or purple. These colors are made fresh in the fall. Sunny days and cool nights cause leaves to make more red color, so a sunny autumn brings the brightest reds.",
+    "+Other leaves, such as many oak leaves, turn brown. Brown comes from waste left in the leaf after the other colors have faded.",
+    "Finally, the leaves fall. Because a tree cannot get much water from frozen ground in winter, it needs to save water. A thin layer of cells grows where each leaf stem meets the branch. This layer cuts off the leaf's water, so the leaf dries out and drops to the ground.",
+    "+Pine and spruce trees keep their needles all winter. Their needles have a waxy coating that keeps water in, so these trees are called evergreens.",
+    "+Fallen leaves are not wasted. They break down and add nutrients to the soil, which helps the tree grow new leaves when spring returns."
+  ],
+  mc: [
+    { rigor: 'basic', q: "According to 'Why Do Leaves Change Color?', what makes leaves green?", c: "Chlorophyll", d: ["Rain water", "Soil", "Sap"] },
+    { rigor: 'basic', q: "In 'Why Do Leaves Change Color?', what happens to the days in the fall?", c: "They grow shorter.", d: ["They grow longer.", "They get hotter.", "They stay the same."] },
+    { rigor: 'on-grade', q: "Which text structure does the author mainly use in 'Why Do Leaves Change Color?'", c: "Cause and effect", d: ["Compare and contrast", "Problem and solution", "Chronological (time order)"] },
+    { rigor: 'on-grade', q: "In 'Why Do Leaves Change Color?', what is the EFFECT of the tree getting less sunlight?", c: "The tree stops making chlorophyll.", d: ["The leaves make more green color.", "The tree grows taller.", "The ground freezes."] },
+    { rigor: 'advanced', q: "According to 'Why Do Leaves Change Color?', why are yellow and orange able to show in the fall?", c: "The green chlorophyll fades, so the hidden colors are no longer covered.", d: ["The tree makes them fresh on sunny days.", "Cold nights paint the leaves.", "The leaves soak up color from the soil."] },
+    { rigor: 'advanced', q: "Which signal words help readers find the cause and effect relationships in 'Why Do Leaves Change Color?'", c: "Because, As a result, and That is why", d: ["Both, also, and In contrast", "First, Next, and Then", "The problem is and One solution"] },
+  ],
+  wr: [
+    { rigor: 'basic', q: "Why do leaves turn yellow and orange in the fall? Use details from 'Why Do Leaves Change Color?'", key: "The days get shorter, so the tree stops making green chlorophyll. When the green fades, yellow and orange colors that were hidden all summer begin to show." },
+    { rigor: 'on-grade', q: "Explain TWO causes and their effects from 'Why Do Leaves Change Color?' Use signal words in your answer.", key: "Shorter days and less sunlight cause the tree to stop making chlorophyll (As a result); the green fades, so yellow and orange show (That is why); sunny days and cool nights cause more red (cause, so); the tree must save water in winter, so a layer of cells cuts off the leaf's water and it drops (Because, so)." },
+    { rigor: 'advanced', q: "Why might a cloudy fall have fewer bright red leaves? Explain using cause and effect from 'Why Do Leaves Change Color?'", key: "Sunny days and cool nights cause leaves to make more red color. With less sun, leaves make less red, so the reds are duller. Yellow and orange still show because they come from the green fading." },
+  ],
+  ab: [
+    { rigor: 'basic', q: "What does chlorophyll do for a tree?", c: "It helps leaves use sunlight to make food.", d: ["It keeps the tree warm in winter.", "It makes the leaves fall.", "It turns leaves red."],
+      bc: "Chlorophyll is a chemical that helps leaves use sunlight to make food for the tree.", bd: ["In the fall, the days grow shorter and the nights grow cooler.", "Finally, the leaves fall.", "That is why many leaves turn yellow and orange."] },
+    { rigor: 'on-grade', q: "What causes a leaf to drop from the tree?", c: "A layer of cells cuts off the leaf's water.", d: ["The wind blows harder in the fall.", "The leaf turns red.", "The tree makes too much chlorophyll."],
+      bc: "This layer cuts off the leaf's water, so the leaf dries out and drops to the ground.", bd: ["Some leaves, such as those on many maple trees, turn bright red or purple.", "The green color slowly fades away.", "During spring and summer, leaves are green because they are full of chlorophyll."] },
+    { rigor: 'advanced', q: "Why does a tree need to save water in winter?", c: "It cannot get much water from frozen ground.", d: ["It makes more food in winter.", "Its leaves need extra water to stay red.", "It grows taller in winter."],
+      bc: "Because a tree cannot get much water from frozen ground in winter, it needs to save water.", bd: ["These colors are made fresh in the fall.", "As a result, the tree gets less sunlight and stops making chlorophyll.", "Then the leaves drop to the ground."] },
+  ],
+  ctx: [
+    { rigor: 'basic', sentence: "The green color slowly fades away.", word: "fades", c: "slowly disappears", d: ["gets brighter", "grows bigger", "falls down"], clue: "stops making chlorophyll; When the green disappears" },
+    { rigor: 'on-grade', sentence: "Because the tree makes so much chlorophyll, its green color covers up every other color in the leaf.", word: "covers up", c: "hides", d: ["paints", "mixes with", "removes"], clue: "colors that were hiding in the leaf all summer begin to show" },
+  ] },
+        ];
+        BANK2_PASSAGES.forEach(np => {
+            const { std, mc = [], wr = [], ab = [], ctx = [], ...p } = np;
+            PASSAGES[std].push({ ...p, added: 2 });
+            mc.forEach(q => QUESTION_POOLS[std].push({ ...q, genre: p.genre, p: p.id, added: 2 }));
+            wr.forEach(w => WRITTEN_QUESTION_POOLS[std].push({ ...w, genre: p.genre, p: p.id, added: 2 }));
+            PART_AB[p.id] = ab.map(x => ({ ...x, added: 2 }));
+            if (ctx.length) CONTEXT_CLUES[p.title] = ctx.map(v => ({ ...v, added: 2 }));
         });
         const inBank = x => !(x && x.added > (S().bank || 0));
         const passageLevel = p => p.level || 'on-grade';
@@ -4187,6 +4433,98 @@ const STANDARDS = [
             }
         };
 
+        // Text structure focus for 4.RC.7 lessons. 'any' keeps the general lesson above.
+        const TSTRUCT_CHOICES = ['any', 'compare', 'chronological', 'sequential', 'problem', 'cause'];
+        const TSTRUCT_OF = { storms: 'compare', 'gators-crocs': 'compare', 'wright-brothers': 'chronological', 'lincoln-indiana': 'chronological',
+            'frog-cycle': 'sequential', 'maple-syrup': 'sequential', lunchroom: 'problem', 'bald-eagle': 'problem', 'dust-bowl': 'cause', 'fall-leaves': 'cause' };
+        const TSTRUCT = {
+            compare: {
+                name: 'Compare and Contrast',
+                target: 'I can explain how an author compares and contrasts two topics, and use signal words to find how they are alike and different.',
+                vocab: [['text structure', 'the way an author organizes information'], ['compare', 'tell how things are alike'], ['contrast', 'tell how things are different'], ['similarity', 'one way things are alike'], ['difference', 'one way things are different']],
+                teach: ['In a compare and contrast text, the author puts two topics side by side to show how they are alike and how they are different.', 'Signal words for alike: both, also, too, similar, the same as, like. Signal words for different: but, however, in contrast, on the other hand, unlike, whereas, another difference.', 'Authors often tell how the topics are alike first, then spend most of the text on the differences.', 'Ask: Is the author talking about TWO things the whole time? If so, it is probably compare and contrast.'],
+                steps: ['Name the two topics being compared.', 'Circle the alike words in one color and the different words in another.', 'Sort the details into a chart: only topic 1, both, only topic 2.', 'Explain how the comparison helps you understand both topics.'],
+                watch: ['Students list facts about each topic but never connect them. Ask, "How is that the same as or different from the other one?"', 'Students think "but" or "however" always means compare and contrast. Check that two topics are being compared, not a problem being solved.'],
+                support: 'Give a two-color highlighter routine: yellow for alike words, green for different words, then sort them into the chart.',
+                extend: 'Choose two other animals, storms, or places. Write a short paragraph that compares them using at least three signal words.',
+                organizer: { title: 'Compare and Contrast Chart', cols: ['Only topic 1', 'Both', 'Only topic 2'], rows: 4 },
+                extra: [
+                    { rigor: 'basic', q: "Read: 'Both frogs and toads lay eggs in water. However, frogs have smooth skin, while toads have bumpy skin.' Which text structure is shown?", c: "Compare and contrast", d: ["Chronological (time order)", "Problem and solution", "Cause and effect"] },
+                    { rigor: 'on-grade', q: "Which group of words would MOST likely appear in a compare and contrast text?", c: "both, unlike, on the other hand", d: ["first, next, finally", "because, so, as a result", "the problem is, one solution"] },
+                    { rigor: 'advanced', q: "An author wants to help readers choose between a cat and a dog as a pet. Why would compare and contrast be the best structure?", c: "It shows how the two pets are alike and different so readers can decide.", d: ["It tells the steps for training a dog.", "It tells the history of pets in order.", "It explains why cats sleep so much."] }
+                ]
+            },
+            chronological: {
+                name: 'Chronological',
+                target: 'I can explain how an author uses chronological (time) order to tell events, and use dates and time words to follow what happened.',
+                vocab: [['text structure', 'the way an author organizes information'], ['chronological', 'in the order events happened in time'], ['event', 'something that happened'], ['timeline', 'a line that shows events in time order'], ['biography', 'a true story of a person\'s life']],
+                teach: ['In a chronological text, the author tells real events in the order they happened, from earliest to latest.', 'Signal words: dates (in 1903), ages (when he was seven), and time words such as later, then, after that, years later, in the years that followed, today.', 'History articles and biographies are usually chronological.', 'Chronological is different from sequential: chronological tells events that happened once in history; sequential tells steps in a process that can happen again and again.'],
+                steps: ['Box every date, age, and time word.', 'List the events in the order they happened.', 'Put the events on a timeline.', 'Explain how one event led to the next.'],
+                watch: ['Students list events in the order they appear on the page, even when the author jumps back in time. Have them check the dates.', 'Students mix up chronological and sequential. Ask, "Did this happen once at a certain time, or is it a set of steps?"'],
+                support: 'Give a paper timeline strip and sticky notes so students can move events into order before writing.',
+                extend: 'Make a timeline of your own life with at least five events, and write a short paragraph that tells them in chronological order.',
+                organizer: { title: 'Timeline', cols: ['Date or time', 'What happened', 'Time word I found'], rows: 5 },
+                extra: [
+                    { rigor: 'basic', q: "Read: 'In 1847, Thomas Edison was born. In 1879, he made a light bulb that lasted for hours. Years later, electric lights were in homes everywhere.' Which text structure is shown?", c: "Chronological (time order)", d: ["Compare and contrast", "Problem and solution", "Cause and effect"] },
+                    { rigor: 'on-grade', q: "Which group of words would MOST likely appear in a chronological text?", c: "in 1903, years later, after that", d: ["both, unlike, however", "because, so, as a result", "the problem is, one solution"] },
+                    { rigor: 'advanced', q: "What is the main difference between a chronological text and a sequential text?", c: "A chronological text tells events that happened at certain times; a sequential text tells steps in a process.", d: ["A chronological text never uses dates.", "A sequential text compares two topics.", "There is no difference between them."] }
+                ]
+            },
+            sequential: {
+                name: 'Sequential',
+                target: 'I can explain how an author uses sequence to tell the steps in a process, and use signal words to put the steps in order.',
+                vocab: [['text structure', 'the way an author organizes information'], ['sequence', 'the order of steps in a process'], ['process', 'a set of steps that makes something happen'], ['step', 'one part of a process'], ['life cycle', 'the stages a living thing goes through again and again']],
+                teach: ['In a sequential text, the author explains the steps of a process or the stages of a life cycle in order.', 'Signal words: first, next, then, after that, later, before, while, at the same time, finally, last.', 'How-to articles, recipes, and life cycles are usually sequential. The steps happen the same way every time.', 'If you changed the order of the steps, the process would not work.'],
+                steps: ['Find the process the author is explaining.', 'Underline each signal word.', 'Number the steps in the margin.', 'Explain what would happen if a step were skipped or moved.'],
+                watch: ['Students list details that are not steps (fun facts). Ask, "Is this something that happens, or just extra information?"', 'Students miss steps that have no signal word. Have them ask, "What has to happen before the next part?"'],
+                support: 'Give a flow chart with arrows and signal words already printed in each box (First, Next, Then, Finally).',
+                extend: 'Write directions for something you know how to do, such as making a sandwich or tying a shoe, using at least four signal words.',
+                organizer: { title: 'Sequence Flow Chart', cols: ['Step', 'What happens', 'Signal word'], rows: 5 },
+                extra: [
+                    { rigor: 'basic', q: "Read: 'First, pour the soil into a cup. Next, push a seed into the soil. Then water it every day. Finally, set it in a sunny window.' Which text structure is shown?", c: "Sequence (steps in a process)", d: ["Compare and contrast", "Problem and solution", "Cause and effect"] },
+                    { rigor: 'on-grade', q: "Which group of words would MOST likely appear in a sequential text?", c: "first, next, finally", d: ["both, unlike, however", "because, so, as a result", "the problem is, one solution"] },
+                    { rigor: 'advanced', q: "An author wants to explain how a caterpillar becomes a butterfly. Why would sequence be the best structure?", c: "The changes happen in a certain order every time.", d: ["The author needs to compare two insects.", "The author needs to solve a problem.", "The author needs to tell one person's life story."] }
+                ]
+            },
+            problem: {
+                name: 'Problem and Solution',
+                target: 'I can explain how an author describes a problem and the solutions people tried, and tell whether the solutions worked.',
+                vocab: [['text structure', 'the way an author organizes information'], ['problem', 'something that is wrong or needs to be fixed'], ['solution', 'a way someone chooses to fix a problem'], ['result', 'what happened after the solution was tried'], ['signal words', 'clue words that show the structure']],
+                teach: ['In a problem and solution text, the author explains a problem, then tells what people did to fix it.', 'Signal words: the problem is, a challenge, to solve this, one solution, another solution, to fix this, as a result, so.', 'Good problem and solution texts also tell the result: Did the solution work? Was there a new problem?', 'A solution is something people CHOOSE to do. An effect just happens. That is how problem and solution is different from cause and effect.'],
+                steps: ['Find the problem. Who has it, and why is it a problem?', 'Find each solution and who chose it.', 'Find the result of each solution.', 'Decide whether the problem was solved and prove it with the text.'],
+                watch: ['Students name a detail as the problem instead of the big problem. Ask, "What is the problem the whole article is trying to fix?"', 'Students confuse an effect with a solution. Ask, "Did a person choose to do this to fix the problem?"'],
+                support: 'Give sentence frames: "The problem is ___. One solution was ___. As a result, ___."',
+                extend: 'Choose a problem at your school. Write a paragraph that explains the problem, two possible solutions, and which one you would choose.',
+                organizer: { title: 'Problem and Solution Chart', cols: ['Problem', 'Solution people tried', 'Result'], rows: 3 },
+                extra: [
+                    { rigor: 'basic', q: "Read: 'Our class library was a mess, and nobody could find books. To fix this, we sorted the books into labeled bins.' Which text structure is shown?", c: "Problem and solution", d: ["Compare and contrast", "Chronological (time order)", "Sequence (steps in a process)"] },
+                    { rigor: 'on-grade', q: "Which group of words would MOST likely appear in a problem and solution text?", c: "the problem is, to solve this, one solution", d: ["both, unlike, however", "first, next, finally", "in 1903, years later, after that"] },
+                    { rigor: 'advanced', q: "How is a solution different from an effect?", c: "A solution is something people choose to do to fix a problem; an effect is what happens because of a cause.", d: ["A solution always happens by accident.", "An effect is always a good thing.", "They mean exactly the same thing."] }
+                ]
+            },
+            cause: {
+                name: 'Cause and Effect',
+                target: 'I can explain how an author shows causes and effects, and use signal words to tell what happened and why.',
+                vocab: [['text structure', 'the way an author organizes information'], ['cause', 'why something happens'], ['effect', 'what happens as a result'], ['chain of events', 'when one effect becomes the cause of the next thing'], ['signal words', 'clue words that show the structure']],
+                teach: ['In a cause and effect text, the author explains why something happens (the cause) and what happens because of it (the effect).', 'Signal words: because, since, so, as a result, therefore, consequently, that is why, due to, caused, led to.', 'One cause can have many effects, and one effect can become the cause of the next event. This is a chain of events.', 'To check, put the two parts in this frame: "Because ___, ___." If it makes sense, you found a cause and effect.'],
+                steps: ['Ask, "What happened?" That is the effect.', 'Ask, "Why did it happen?" That is the cause.', 'Circle the signal word that connects them.', 'Test it in the frame "Because ___, ___."'],
+                watch: ['Students swap the cause and the effect. Have them say the "Because ___, ___" frame out loud to check.', 'Students call a solution an effect. Ask, "Did this just happen, or did someone choose to do it to fix a problem?"'],
+                support: 'Give "Because ___, ___" sentence strips and an arrow card: cause on the left, effect on the right.',
+                extend: 'Draw a chain of events from the text with at least three arrows, where each effect becomes the next cause.',
+                organizer: { title: 'Cause and Effect Chart', cols: ['Cause (why it happened)', 'Signal word', 'Effect (what happened)'], rows: 3 },
+                extra: [
+                    { rigor: 'basic', q: "Read: 'It rained for three days, so the river rose over its banks.' What is the CAUSE?", c: "It rained for three days.", d: ["The river rose over its banks.", "The river was low.", "The sun came out."] },
+                    { rigor: 'on-grade', q: "Which group of words would MOST likely appear in a cause and effect text?", c: "because, as a result, consequently", d: ["both, unlike, however", "first, next, finally", "the problem is, one solution"] },
+                    { rigor: 'advanced', q: "Read: 'The bees disappeared, so fewer flowers were pollinated. As a result, the farm grew fewer apples.' What kind of pattern is this?", c: "A chain of events, where one effect becomes the next cause", d: ["A comparison of bees and apples", "The steps for growing apples", "A problem and the solution people chose"] }
+                ]
+            }
+        };
+        // The lesson plan for a standard, with the text structure focus laid over 4.RC.7
+        function lessonPlanFor(id, s) {
+            const L = LESSONS[id], t = id === '4.RC.7' && TSTRUCT[s && s.tstruct];
+            return t ? { ...L, ...t } : L;
+        }
+
         // Lesson timing. Base minutes are for a 120-minute reading block and scale to other lengths.
         const LESSON_SEGMENTS = [
             ['warm', 'Warm-up: word work', 10, 'Students answer the questions on the Word Work page.'],
@@ -4228,7 +4566,14 @@ const STANDARDS = [
             const cands = id === CONTEXT_STD
                 ? Object.values(PASSAGES).flat().filter(p => inBank(p) && (CONTEXT_CLUES[p.title] || []).filter(inBank).length >= 3)
                 : (PASSAGES[id] || []).filter(inBank);
-            const fit = cands.filter(p => s.genre === 'auto' || p.genre === s.genre || p.genre === 'both');
+            let fit = cands.filter(p => s.genre === 'auto' || p.genre === s.genre || p.genre === 'both');
+            // A single text structure: only texts built on that structure
+            const ts = id === '4.RC.7' && TSTRUCT[s.tstruct] ? s.tstruct : null;
+            if (ts) {
+                const match = cands.filter(p => TSTRUCT_OF[p.id] === ts);
+                if (match.length) fit = match;
+                else notices.short.push(`No ${TSTRUCT[ts].name} texts are in this version's bank. Click New version to use the full bank.`);
+            }
             // Texts with enough questions for a whole lesson go first
             const size = p => lessonItems(id, p, rng).mc.length;
             const order = shuffle(fit.length ? fit : cands, rng).sort((a, b) => (size(b) >= 6) - (size(a) >= 6));
@@ -4236,7 +4581,14 @@ const STANDARDS = [
             if (!main) return null;
             const A = lessonItems(id, main, rng), B = alt === main ? A : lessonItems(id, alt, rng);
             // Stand-alone questions (no passage needed; for 4.RC.10 these quote their own sentence) are a shared backup for both texts
-            const extra = shuffle((QUESTION_POOLS[id] || []).filter(q => inBank(q) && passageNeeded(id, q) === null), rng);
+            let extra = shuffle((QUESTION_POOLS[id] || []).filter(q => inBank(q) && passageNeeded(id, q) === null), rng);
+            if (ts) {
+                // Keep questions about the texts themselves, and swap the general signal-word questions for ones on this structure
+                const offTopic = q => /^Read: '/.test(q.q) || /would be best for an article|How does recognizing text structure/.test(q.q);
+                A.mc = A.mc.filter(q => !offTopic(q));
+                if (B !== A) B.mc = B.mc.filter(q => !offTopic(q));
+                extra = shuffle(TSTRUCT[ts].extra, rng);
+            }
             const grab = (arr, lvl) => { const i = lvl ? arr.findIndex(q => q.rigor === lvl) : (arr.length ? 0 : -1); return i < 0 ? null : arr.splice(i, 1)[0]; };
             const take = (P, lvl) => grab(P.mc, lvl) || grab(extra, lvl) || grab(P.mc) || grab(extra);
             const prep = q => q ? { ...q, ...shuffleOptions(q.c, q.d, rng) } : null;
@@ -4262,13 +4614,16 @@ const STANDARDS = [
                 if (q) warm.push(prep({ ...q, std: w }));
             }
             if (groups.flat().length < 6) notices.short.push(`${id}: the small group text ran out of questions, so some groups have fewer than two.`);
-            return { id, main, alt: alt === main ? null : alt, model, weDo, youDo, writing, exit, groups, warm };
+            return { id, main, alt: alt === main ? null : alt, model, weDo, youDo, writing, exit, groups, warm, tstruct: ts };
         }
 
         function renderLesson() {
             const s = S(), sheet = $('sheet');
             const D = state.built.lesson;
-            const L = D && LESSONS[D.id], std = D && STANDARDS.find(x => x.id === D.id);
+            const L = D && lessonPlanFor(D.id, D), std = D && STANDARDS.find(x => x.id === D.id);
+            const focus = D && D.tstruct ? TSTRUCT[D.tstruct].name : '';
+            const topics = { storms: ['Tornadoes', 'Hurricanes'], 'gators-crocs': ['Alligators', 'Crocodiles'] }[D && D.main.id];
+            const orgCols = L && topics && D.tstruct === 'compare' ? [`Only ${topics[0]}`, 'Both', `Only ${topics[1]}`] : L && L.organizer.cols;
             if (!D || !L) { sheet.appendChild(el('p', 'empty', 'Pick a standard to build a lesson.')); return; }
             const block = Number(s.block || 120), mins = scaleSegments(block);
             const seg = Object.fromEntries(LESSON_SEGMENTS.map((x, i) => [x[0], { name: x[1], min: mins[i] }]));
@@ -4280,7 +4635,7 @@ const STANDARDS = [
             const guide = el('div', 'teacher-part');
 
             const head = el('div', 'l-head');
-            head.appendChild(el('h1', '', `${s.title || 'Lesson'}: ${std.label}`));
+            head.appendChild(el('h1', '', `${s.title || 'Lesson'}: ${std.label}${focus ? ` (${focus})` : ''}`));
             head.appendChild(el('p', '', `Full lesson, ${block} minutes  |  Main text: ${title(D.main)}  |  Small group text: ${title(D.alt || D.main)}  |  Version ${fullCode()}`));
             guide.appendChild(head);
             const t = box('target', 'Learning target'); t.appendChild(el('div', '', L.target)); guide.appendChild(t);
@@ -4403,7 +4758,7 @@ const STANDARDS = [
             sheet.appendChild(ww);
 
             const stu = el('div', 'newpage student-part practice-part');
-            stu.appendChild(pageHead(`Lesson Practice: ${std.label.replace(/^[^:]*:\s*/, '')}`));
+            stu.appendChild(pageHead(`Lesson Practice: ${std.label.replace(/^[^:]*:\s*/, '')}${focus ? ` (${focus})` : ''}`));
             let n = 1;
             stu.appendChild(passageEl(D.main));
             stu.appendChild(el('div', 'stu-h', 'Practice together'));
@@ -4413,7 +4768,7 @@ const STANDARDS = [
             const org = el('div', 'end-block');
             org.appendChild(el('div', 'stu-h', L.organizer.title));
             const ot = el('table', 'org');
-            ot.innerHTML = '<tr>' + L.organizer.cols.map(c => `<th>${c}</th>`).join('') + '</tr>' + Array.from({ length: L.organizer.rows }, () => '<tr>' + L.organizer.cols.map(() => '<td></td>').join('') + '</tr>').join('');
+            ot.innerHTML = '<tr>' + orgCols.map(c => `<th>${c}</th>`).join('') + '</tr>' + Array.from({ length: L.organizer.rows }, () => '<tr>' + orgCols.map(() => '<td></td>').join('') + '</tr>').join('');
             org.appendChild(ot); stu.appendChild(org);
             if (D.writing) { stu.appendChild(el('div', 'stu-h', 'Writing about reading')); stu.appendChild(wrEl(D.writing, n++, 7)); }
             if (D.exit) { stu.appendChild(el('div', 'stu-h', 'Exit check')); stu.appendChild(wrEl(D.exit, n++, 3)); }
@@ -4534,7 +4889,7 @@ const STANDARDS = [
             }
             if (fresh.isLesson) {
                 mode = 'lesson';
-                fresh = { ...JSON.parse(JSON.stringify(MODE_DEFAULTS.lesson)), genre: fresh.genre, sel: fresh.sel, bank: fresh.bank, block: fresh.block };
+                fresh = { ...JSON.parse(JSON.stringify(MODE_DEFAULTS.lesson)), genre: fresh.genre, sel: fresh.sel, bank: fresh.bank, block: fresh.block, tstruct: fresh.tstruct || 'any' };
             }
             delete fresh.isExt;
             delete fresh.isLesson;
@@ -4575,7 +4930,11 @@ const STANDARDS = [
             s.isExt = boolCodec(io, mode === 'ext' || s.isExt);
             if (s.isExt) s.extTasks = optCodec(io, ['1', '2'], s.extTasks || '2');
             s.isLesson = boolCodec(io, mode === 'lesson' || s.isLesson);   // added last, so older codes read it as off
-            if (s.isLesson) s.block = optCodec(io, BLOCK_CHOICES, s.block || '120');
+            if (s.isLesson) {
+                s.block = optCodec(io, BLOCK_CHOICES, s.block || '120');
+                // Added later: the 4.RC.7 text structure focus (older lesson codes read it as 'any')
+                s.tstruct = optCodec(io, TSTRUCT_CHOICES, ids.includes('4.RC.7') ? (s.tstruct || 'any') : 'any');
+            }
             s.sel = sel;
         }
 
@@ -4632,6 +4991,8 @@ const STANDARDS = [
             $('f-abdaily').checked = !!s.abDaily;
             $('f-exttasks').value = s.extTasks || '2';
             $('f-block').value = s.block || '120';
+            $('f-tstruct').value = s.tstruct || 'any';
+            $('f-tstruct-wrap').style.display = s.sel && s.sel['4.RC.7'] ? '' : 'none';
             $('btn-print').textContent = state.mode === 'lesson' ? 'Print lesson and worksheets' : 'Print';
             $('std-hint').textContent = state.mode === 'lesson'
                 ? 'Pick one standard. You get a full timed lesson for the reading block (teacher guide), a Word Work page, a Lesson Practice page, and a Small Group Practice page with a second text. New version pulls fresh texts and questions.'
@@ -5062,6 +5423,11 @@ const STANDARDS = [
             bindField('f-abdaily', 'abDaily', 'change');
             bindField('f-exttasks', 'extTasks', 'change');
             bindField('f-block', 'block', 'change');
+            $('f-tstruct').addEventListener('change', e => {
+                S().tstruct = e.target.value;
+                if (e.target.value !== 'any') S().bank = CURRENT_BANK;   // the newer structure texts live in the newest bank
+                renderControls(); build();
+            });
             $('clear-all').addEventListener('click', () => { S().sel = {}; renderControls(); build(); });
             $('btn-new').addEventListener('click', () => { state.code = newCode(); S().bank = CURRENT_BANK; renderControls(); build(); });
             $('btn-key').addEventListener('click', () => {
